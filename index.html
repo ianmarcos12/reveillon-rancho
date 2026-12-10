@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réveillon no Rancho Fortaleza</title>
+<meta name="claude:search" content="Convite digital de Réveillon em tons de branco e dourado com fogos de artifício animados, contagem regressiva, botão de rota no mapa, valores, chave Pix e confirmação de presença por WhatsApp. Visual rústico chique, com título dourado brilhante e mapa ilustrado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Josefin+Sans:wght@400;600&family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna única de convite, hero com contagem, cartões de informação, fogos em canvas ao fundo. */
+:root{
+  --bg:#faf6ec; --ink:#3a3226; --muted:#7b6d52; --gold:#a07a2c; --gold-2:#cfa94f;
+  --card:rgba(255,254,250,.9); --line:#e2d3a8; --on-gold:#2f2616;
+  --display:'Cormorant Garamond',Georgia,serif; --body:'Josefin Sans',system-ui,sans-serif;
+  --script:'Great Vibes','Brush Script MT',cursive; --glow:rgba(207,169,79,.24);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-variant-numeric:lining-nums;
+  background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.55;
+  min-height:100%; overflow-x:hidden;
+  background-image:radial-gradient(ellipse 80% 50% at 50% 0%,var(--glow),transparent 70%);
+  background-repeat:no-repeat;
+}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:0 18px 56px}
+
+:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
+
+.test{margin:14px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+
+.hero{text-align:center;padding:34px 0 28px}
+.kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 14px}
+h1{font-family:var(--script);font-weight:600;font-size:clamp(46px,13vw,76px);line-height:1;margin:0;text-wrap:balance;color:var(--ink)}
+h1{font-weight:400;font-size:clamp(56px,17vw,96px);line-height:1.05;color:var(--gold)}
+.sub{font-family:var(--display);font-style:italic;font-size:clamp(22px,5.5vw,30px);margin:10px 0 0;color:var(--gold);font-weight:500}
+.sub{color:var(--ink);font-style:normal;letter-spacing:.12em;text-transform:uppercase;font-size:15px;font-family:var(--body);margin-top:14px}
+.rule{width:120px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent);border:0}
+.date{font-family:var(--display);font-size:clamp(24px,6vw,32px);font-weight:600;margin:0}
+.date small{display:block;font-family:var(--body);font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.08em;margin-top:4px}
+
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px auto 0;max-width:420px}
+.count div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 4px}
+.count b{display:block;font-family:var(--display);font-size:clamp(28px,8vw,38px);line-height:1;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.count span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+section{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;backdrop-filter:blur(3px)}
+h2{font-family:var(--display);font-size:28px;font-weight:600;margin:0 0 4px;color:var(--ink)}
+h2::after{content:"";display:block;width:44px;height:2px;background:var(--gold);margin-top:8px}
+p{margin:12px 0 0}
+.muted{color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 22px;border-radius:999px;
+  font:600 14px var(--body);letter-spacing:.04em;text-decoration:none;cursor:pointer;border:1px solid var(--gold);
+  background:var(--gold);color:var(--on-gold)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}
+dt{color:var(--muted)} dd{margin:0;font-weight:500}
+
+.prices{list-style:none;margin:14px 0 0;padding:0}
+.prices li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.prices li:last-child{border-bottom:0}
+.prices b{font-family:var(--display);font-size:22px;color:var(--gold);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;font-family:var(--body);font-weight:600}
+.regra strong{display:block;font:600 21px var(--display);color:var(--ink);margin-bottom:2px}
+.regra{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(207,169,79,.12);border-radius:0 10px 10px 0;font-size:14px}
+.pix{margin-top:14px;border:1px dashed var(--gold);border-radius:10px;padding:14px;font-size:14px;word-break:break-all}
+.pix strong{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:600}
+
+label{display:block;font-size:13px;font-weight:600;margin-top:14px;color:var(--muted)}
+input[type=text]{width:100%;margin-top:6px;font:500 16px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:46px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stepper{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{width:46px;min-height:46px;border:0;background:transparent;color:var(--gold);font:600 22px var(--body);cursor:pointer}
+.stepper output{flex:1;text-align:center;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.mapa{position:relative;display:block;margin-top:16px;border-radius:12px;overflow:hidden;border:1px solid var(--line);text-decoration:none;color:inherit;aspect-ratio:640/300;background:#f2efe9}
+.mapa img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.12) saturate(.9)}
+.pin{position:absolute;left:50%;top:50%;width:0;height:0}
+.pin svg{position:absolute;left:-17px;top:-46px;width:34px;height:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.pin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--gold);animation:pulso 2.2s ease-out infinite}
+.pin span{position:absolute;left:22px;top:-40px;white-space:nowrap;background:var(--card);border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font:600 13px var(--body);color:var(--ink)}
+.osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:#555;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:4px}
+.mapa .tocar{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;background:var(--gold);color:var(--on-gold);padding:4px 10px;border-radius:999px}
+@keyframes pulso{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 65%,#8a6a22 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:brilho 6s ease-in-out infinite}
+@keyframes brilho{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.pin i,h1{animation:none}}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:14px;-webkit-overflow-scrolling:touch}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{flex:0 0 88%;min-width:0;margin:0;scroll-snap-align:center;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:var(--line)}
+.gal.uma figure{flex-basis:100%}
+.gal img{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.gal-ctl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;font-size:13px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.gal-ctl button,.lb button{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font:600 24px/1 var(--body);cursor:pointer}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(20,15,5,.92);display:flex;align-items:center;justify-content:center;padding:56px 12px}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;border-radius:8px;object-fit:contain}
+.lb button{position:absolute;background:rgba(0,0,0,.35);color:#f3dc92;border-color:#cfa94f}
+.lb .x{top:10px;right:10px}.lb .p{left:8px;top:50%}.lb .n{right:8px;top:50%}
+footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
+@media (max-width:420px){dl{grid-template-columns:1fr;gap:2px 0}dt{margin-top:8px}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main class="page">
+
+  <header class="hero">
+    <p class="kicker">Você está convidado</p>
+    <h1>Réveillon<br>2027</h1>
+    <p class="sub">no Rancho Fortaleza</p>
+    <hr class="rule">
+    <p class="date">Quinta-feira, 31 de dezembro<small>Lagoa da Confusão · Tocantins</small></p>
+    <div class="count" role="timer" aria-label="Tempo até a virada">
+      <div><b id="cd-d">--</b><span>dias</span></div>
+      <div><b id="cd-h">--</b><span>horas</span></div>
+      <div><b id="cd-m">--</b><span>min</span></div>
+      <div><b id="cd-s">--</b><span>seg</span></div>
+    </div>
+    <div class="actions" style="justify-content:center;margin-top:20px"><button type="button" class="btn ghost" id="btn-fogos">Soltar fogos</button></div>
+  </header>
+
+  <section id="galeria" hidden>
+    <h2>O lugar</h2>
+    <div class="gal" id="gal" tabindex="0" aria-label="Fotos do Rancho Fortaleza"></div>
+    <div class="gal-ctl"><button type="button" id="g-prev" aria-label="Foto anterior">‹</button><span id="g-count" aria-live="polite"></span><button type="button" id="g-next" aria-label="Próxima foto">›</button></div>
+  </section>
+
+  <section>
+    <h2>Local</h2>
+    <p>Rancho Fortaleza<br><span class="muted">Lagoa da Confusão, TO · CEP 77493-000</span></p>
+    <a class="mapa" href="https://www.google.com/maps/dir/?api=1&destination=-10.6963375,-49.8631587" target="_blank" rel="noopener" aria-label="Mapa do Rancho Fortaleza, ao lado da rodovia TO-255 e do Rio Urubu. Toque para abrir a rota no Google Maps">
+      <img src="map.jpg" alt="">
+      <div class="pin" aria-hidden="true"><i></i>
+        <svg viewBox="0 0 34 46"><path d="M17 1C8.7 1 2 7.6 2 15.8 2 27 17 45 17 45s15-18 15-29.2C32 7.6 25.300 1 17 1z" fill="#c9a24a" stroke="#fff" stroke-width="2.500"/><circle cx="17" cy="16" r="5.500" fill="#fff"/></svg>
+        <span>Rancho Fortaleza</span></div>
+      <span class="tocar">Toque para abrir a rota</span>
+      <small class="osm">© colaboradores do OpenStreetMap</small>
+    </a>
+    <div class="actions">
+      <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=-10.6963375,-49.8631587" target="_blank" rel="noopener">Como chegar</a>
+      <a class="btn ghost" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=R%C3%A9veillon%20no%20Rancho%20Fortaleza&dates=20261231/20270101&location=Rancho%20Fortaleza%2C%20Lagoa%20da%20Confus%C3%A3o%20-%20TO" target="_blank" rel="noopener">Salvar na agenda</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Detalhes</h2>
+    <dl>
+      <dt>Data</dt><dd>31/12/2026</dd>
+      <dt>Horário</dt><dd>A definir</dd>
+      <dt>Traje</dt><dd>Branco, com um toque de dourado <span class="muted">(sugestão)</span></dd>
+      <dt>Ambiente</dt><dd>Festa no rancho, ao ar livre</dd>
+      <dt>Mesas</dt><dd>Cada mesa acomoda 4 pessoas</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Valores</h2>
+    <ul class="prices">
+      <li><span>Valor por pessoa<br><small class="muted">Comida inclusa · cada mesa é para 4 pessoas</small></span><b>R$ 350</b></li>
+    </ul>
+    <p class="regra"><strong>Bebidas à venda no local</strong>Não é permitido levar bebida de fora.</p>
+    <div class="pix">
+      <strong>Chave Pix · celular</strong>
+      <span id="pix-text">Será informada em breve.</span>
+    </div>
+    <div class="actions">
+      <a class="btn ghost" id="pix-btn" role="button" tabindex="0" aria-disabled="true">Copiar chave Pix</a>
+    </div>
+    <p class="muted" id="pix-msg" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>Confirmar presença</h2>
+    <p class="muted">Preencha e toque no botão. O WhatsApp abre com a mensagem pronta.</p>
+    <label for="nome">Seu nome</label>
+    <input type="text" id="nome" autocomplete="name" placeholder="Ex.: Maria Silva">
+    <div class="steps">
+      <div>
+        <label for="ad-v">Adultos</label>
+        <div class="stepper"><button type="button" data-t="ad" data-d="-1" aria-label="Menos um adulto">−</button><output id="ad-v">1</output><button type="button" data-t="ad" data-d="1" aria-label="Mais um adulto">+</button></div>
+      </div>
+      <div>
+        <label for="cr-v">Crianças</label>
+        <div class="stepper"><button type="button" data-t="cr" data-d="-1" aria-label="Menos uma criança">−</button><output id="cr-v">0</output><button type="button" data-t="cr" data-d="1" aria-label="Mais uma criança">+</button></div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Confirmar no WhatsApp</a>
+    </div>
+  </section>
+
+  <footer>Feliz 2027!</footer>
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button type="button" class="x" id="lb-x" aria-label="Fechar">×</button>
+  <button type="button" class="p" id="lb-p" aria-label="Foto anterior">‹</button>
+  <img id="lb-img" alt="">
+  <button type="button" class="n" id="lb-n" aria-label="Próxima foto">›</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---- Configuração (edite aqui) ----
+  var PIX = "63992144878";     // chave Pix (celular)
+  var WHATS = "5563992144878";
+  var VIRADA = new Date(2027,0,1,0,0,0);
+
+  var palette = ["#a07a2c","#cfa94f","#b8923a","#8a6a22"];
+
+  // ---- Galeria do lugar (fotos: foto1.jpg, foto2.jpg ... até foto12.jpg) ----
+  (function(){
+    var MAX = 12, found = [], pend = MAX;
+    var sec = document.getElementById("galeria"), gal = document.getElementById("gal");
+    var count = document.getElementById("g-count");
+    for(var i=1;i<=MAX;i++){ (function(i){
+      var im = new Image();
+      im.onload = function(){ found[i] = "foto"+i+".jpg"; done(); };
+      im.onerror = done;
+      im.src = "foto"+i+".jpg";
+    })(i); }
+    var list = [], cur = 0;
+    function done(){ if(--pend===0) build(); }
+    function build(){
+      list = found.filter(Boolean);
+      if(!list.length) return;
+      sec.hidden = false;
+      if(list.length===1){ gal.classList.add("uma"); document.querySelector(".gal-ctl").hidden = true; }
+      list.forEach(function(src,k){
+        var f = document.createElement("figure"), im = document.createElement("img");
+        im.src = src; im.alt = "Rancho Fortaleza, foto " + (k+1) + " de " + list.length; im.loading = "lazy";
+        im.addEventListener("click", function(){ openLb(k); });
+        f.appendChild(im); gal.appendChild(f);
+      });
+      gal.addEventListener("scroll", function(){
+        var f = gal.firstElementChild, w = f.getBoundingClientRect().width + 10;
+        cur = Math.min(list.length-1, Math.round(gal.scrollLeft / w)); upd();
+      }, {passive:true});
+      upd();
+    }
+    function upd(){ count.textContent = (cur+1) + " / " + list.length; }
+    function go(d){
+      var f = gal.firstElementChild; if(!f) return;
+      gal.scrollBy({left: d*(f.getBoundingClientRect().width+10), behavior:"smooth"});
+    }
+    document.getElementById("g-prev").addEventListener("click", function(){ go(-1); });
+    document.getElementById("g-next").addEventListener("click", function(){ go(1); });
+    gal.addEventListener("keydown", function(e){ if(e.key==="ArrowRight") go(1); if(e.key==="ArrowLeft") go(-1); });
+
+    var lb = document.getElementById("lb"), lbi = document.getElementById("lb-img"), li = 0;
+    function show(k){ li = (k+list.length)%list.length; lbi.src = list[li]; lbi.alt = "Foto " + (li+1) + " de " + list.length; }
+    function openLb(k){ show(k); lb.hidden = false; document.getElementById("lb-x").focus(); }
+    function closeLb(){ lb.hidden = true; }
+    document.getElementById("lb-x").addEventListener("click", closeLb);
+    document.getElementById("lb-p").addEventListener("click", function(){ show(li-1); });
+    document.getElementById("lb-n").addEventListener("click", function(){ show(li+1); });
+    lb.addEventListener("click", function(e){ if(e.target===lb) closeLb(); });
+    document.addEventListener("keydown", function(e){
+      if(lb.hidden) return;
+      if(e.key==="Escape") closeLb(); if(e.key==="ArrowRight") show(li+1); if(e.key==="ArrowLeft") show(li-1);
+    });
+  })();
+
+  // ---- Contagem regressiva ----
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function tick(){
+    var ms = VIRADA - new Date(); if(ms<0) ms = 0;
+    var s = Math.floor(ms/1000);
+    document.getElementById("cd-d").textContent = Math.floor(s/86400);
+    document.getElementById("cd-h").textContent = pad(Math.floor(s%86400/3600));
+    document.getElementById("cd-m").textContent = pad(Math.floor(s%3600/60));
+    document.getElementById("cd-s").textContent = pad(s%60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---- Pix ----
+  var pixBtn = document.getElementById("pix-btn"), pixMsg = document.getElementById("pix-msg");
+  if(PIX){
+    document.getElementById("pix-text").textContent = PIX.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+    pixBtn.setAttribute("aria-disabled","false");
+  }
+  function copyPix(){
+    if(!PIX) return;
+    var ok = function(){ pixMsg.textContent = "Chave copiada."; };
+    var fail = function(){ pixMsg.textContent = "Não consegui copiar. Selecione a chave acima e copie."; };
+    try{ navigator.clipboard.writeText(PIX).then(ok, fail); }catch(e){ fail(); }
+  }
+  pixBtn.addEventListener("click", copyPix);
+  pixBtn.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); copyPix(); } });
+
+  // ---- Confirmação por WhatsApp ----
+  var qty = {ad:1, cr:0};
+  var nome = document.getElementById("nome"), wa = document.getElementById("wa");
+  function plural(n, um, varios){ return n + " " + (n===1?um:varios); }
+  function updWa(){
+    document.getElementById("ad-v").textContent = qty.ad;
+    document.getElementById("cr-v").textContent = qty.cr;
+    var who = nome.value.trim() || "um convidado";
+    var txt = "Olá! Aqui é " + who + ". Confirmo presença no Réveillon do Rancho Fortaleza: " +
+      plural(qty.ad,"adulto","adultos") + (qty.cr ? " e " + plural(qty.cr,"criança","crianças") : "") + ".";
+    wa.href = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(txt);
+  }
+  document.querySelectorAll(".stepper button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t = b.dataset.t, min = t==="ad" ? 1 : 0;
+      qty[t] = Math.max(min, Math.min(30, qty[t] + Number(b.dataset.d)));
+      updWa();
+    });
+  });
+  nome.addEventListener("input", updWa); updWa();
+
+  // ---- Fogos de artifício ----
+  var cv = document.getElementById("fx"), ctx = cv.getContext("2d");
+  var W=0, H=0, dpr=1, rockets=[], sparks=[], flashes=[], glitter=[], last=0, nextAt=900, nextFinale=20000;
+  var COLORS = ["#a07a2c","#cfa94f","#e0b64a","#c8872a","#f0cf70","#b8923a"];
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  function pick(){ return COLORS[Math.floor(Math.random()*COLORS.length)]; }
+  function size(){
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(!glitter.length){ for(var i=0;i<38;i++) glitter.push({x:rnd(0,W),y:rnd(0,H),vy:rnd(.1,.35),r:rnd(.8,2.2),p:rnd(0,6.28),s:rnd(.02,.06),c:pick()}); }
+  }
+  addEventListener("resize", size); size();
+
+  function launch(x, delay){
+    rockets.push({x: x==null ? rnd(W*.08,W*.92) : x, y:H, ty:H*rnd(.1,.45), v:-rnd(5,7.5), wait:delay||0, c:pick()});
+  }
+  function salvo(n){ for(var i=0;i<n;i++) launch(null, i*320); }
+  function finale(){ for(var i=0;i<9;i++) launch(W*(.1+.8*i/8), i*230); }
+
+  function add(x,y,a,sp,col,o){
+    if(sparks.length>1300) return;
+    sparks.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:o.dec,c:col,g:o.g,d:o.d,tw:o.tw});
+  }
+  function burst(x,y){
+    var col = pick(), col2 = pick(), t = Math.random(), i, n, a;
+    flashes.push({x:x,y:y,r:rnd(90,150),life:1});
+    if(t<.3){                         // peônia: esfera cheia
+      n = Math.floor(rnd(70,100));
+      for(i=0;i<n;i++) add(x,y,rnd(0,6.28),rnd(.8,3.6),col,{dec:rnd(.008,.016),g:.035,d:.985,tw:0});
+    } else if(t<.55){                 // anel
+      n = 64; a = rnd(0,6.28);
+      for(i=0;i<n;i++) add(x,y,a+6.28*i/n,3.3,col,{dec:.012,g:.03,d:.987,tw:0});
+    } else if(t<.75){                 // anel duplo, duas cores
+      n = 56;
+      for(i=0;i<n;i++) add(x,y,6.28*i/n,3.6,col,{dec:.012,g:.03,d:.987,tw:0});
+      for(i=0;i<36;i++) add(x,y,6.28*i/36+.1,1.9,col2,{dec:.014,g:.03,d:.985,tw:0});
+    } else if(t<.9){                  // chuva dourada: gotas longas que caem
+      n = 80;
+      for(i=0;i<n;i++) add(x,y,rnd(0,6.28),rnd(.8,3.2),"#d9a93a",{dec:rnd(.004,.007),g:.018,d:.992,tw:1});
+    } else {                          // brilhante: faíscas que piscam
+      n = 90;
+      for(i=0;i<n;i++) add(x,y,rnd(0,6.28),rnd(.5,3.0),"#e8c25a",{dec:rnd(.006,.011),g:.02,d:.99,tw:1});
+    }
+  }
+  function update(dt, t){
+    if(t>nextAt){ launch(); if(Math.random()<.3) salvo(2+Math.floor(Math.random()*2)); nextAt = t + rnd(900,2200); }
+    if(t>nextFinale){ finale(); nextFinale = t + 24000; }
+    rockets = rockets.filter(function(r){
+      if(r.wait>0){ r.wait -= dt*16.7; return true; }
+      r.py = r.y; r.y += r.v*dt;
+      add(r.x+rnd(-1,1), r.y+6, rnd(.8,2.3), rnd(.1,.6), r.c, {dec:.045,g:.02,d:.95,tw:1});
+      if(r.y <= r.ty){ burst(r.x,r.y); return false; }
+      return true;
+    });
+    sparks = sparks.filter(function(s){
+      s.px=s.x; s.py=s.y; s.vx*=s.d; s.vy=s.vy*s.d + s.g*dt; s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=s.dec*dt;
+      return s.life>0;
+    });
+    flashes = flashes.filter(function(f){ f.life -= .05*dt; return f.life>0; });
+    glitter.forEach(function(g){ g.y += g.vy*dt; g.p += g.s*dt; if(g.y>H+4){ g.y=-4; g.x=rnd(0,W); } });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    glitter.forEach(function(g){
+      ctx.globalAlpha = .15 + .5*Math.abs(Math.sin(g.p)); ctx.fillStyle = g.c;
+      ctx.beginPath(); ctx.arc(g.x,g.y,g.r,0,6.283); ctx.fill();
+    });
+    flashes.forEach(function(f){
+      var gr = ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);
+      gr.addColorStop(0,"rgba(240,207,112,.38)"); gr.addColorStop(1,"rgba(240,207,112,0)");
+      ctx.globalAlpha = f.life; ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill();
+    });
+    ctx.lineCap = "round";
+    rockets.forEach(function(r){
+      if(r.wait>0) return;
+      ctx.globalAlpha = .85; ctx.strokeStyle = r.c; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(r.x,r.py||r.y+10); ctx.lineTo(r.x,r.y); ctx.stroke();
+    });
+    sparks.forEach(function(s){
+      var a = Math.max(0,s.life) * .95;
+      if(s.tw) a *= .45 + .55*Math.random();
+      ctx.globalAlpha = a; ctx.strokeStyle = s.c; ctx.lineWidth = s.life>.5 ? 2 : 1.4;
+      ctx.beginPath(); ctx.moveTo(s.px,s.py); ctx.lineTo(s.x,s.y); ctx.stroke();
+      if(s.life>.7){ ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x,s.y,1.6,0,6.283); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+  }
+  function frame(t){
+    var dt = Math.min((t-last)/16.7||1, 3); last = t;
+    update(dt, t); draw();
+    requestAnimationFrame(frame);
+  }
+  var btnF = document.getElementById("btn-fogos");
+  if(!still){
+    requestAnimationFrame(frame);
+    document.addEventListener("pointerdown", function(e){
+      if(e.target.closest("a,button,input,figure,.lb")) return;
+      launch(e.clientX);
+    });
+    btnF.addEventListener("click", function(){ finale(); });
+  } else {
+    btnF.hidden = true;
+    burst(W*.3,H*.25); burst(W*.72,H*.35);
+    for(var k=0;k<34;k++) update(1,0);
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
