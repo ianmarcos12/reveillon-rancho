@@ -560,28 +560,34 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   addEventListener("resize", size); size();
 
   // ---- Som dos fogos (sintetizado, sem arquivos; só toca depois de um toque do usuário) ----
-  var AC = null, RAW = [], BUF = [], decoded = false;
+  var AC = null, RAW = [], BUF = [];
   var SFX = ["boom1","boom2","boom3","boom4"];   // gravações reais de fogos (domínio público, Wikimedia Commons)
-  try{ SFX.forEach(function(n){ fetch("sounds/"+n+".mp3").then(function(r){ return r.arrayBuffer(); }).then(function(ab){ RAW.push(ab); }).catch(function(){}); }); }catch(e){}
+  try{ SFX.forEach(function(n){ fetch("sounds/"+n+".mp3").then(function(r){ return r.arrayBuffer(); }).then(function(ab){ RAW.push(ab); decodeSfx(); }).catch(function(){}); }); }catch(e){}
   function decodeSfx(){
-    if(decoded || !AC || !RAW.length) return;
-    decoded = true;
-    RAW.forEach(function(ab){ try{ AC.decodeAudioData(ab, function(b){ BUF.push(b); }, function(){}); }catch(e){} });
+    if(!AC) return;
+    while(RAW.length){
+      var ab = RAW.shift();
+      try{
+        var p = AC.decodeAudioData(ab, function(b){ BUF.push(b); }, function(){});
+        if(p && p.catch) p.catch(function(){});
+      }catch(e){}
+    }
   }
   function ensureAudio(){
     try{
       if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
-      if(AC && AC.state==="suspended") AC.resume();
+      if(AC && AC.state!=="running"){ var r = AC.resume(); if(r && r.catch) r.catch(function(){}); }
       decodeSfx();
     }catch(e){ AC = null; }
   }
+  function rodando(){ return !!(AC && AC.state==="running"); }
   function noiseBuf(sec){
     var n = Math.floor(AC.sampleRate*sec), b = AC.createBuffer(1,n,AC.sampleRate), d = b.getChannelData(0);
     for(var i=0;i<n;i++) d[i] = Math.random()*2-1;
     return b;
   }
   function whistle(){
-    if(!AC) return;
+    if(!rodando()) return;
     try{
       var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
       o.type = "sine"; o.frequency.setValueAtTime(500,t); o.frequency.exponentialRampToValueAtTime(1800,t+.9);
@@ -590,7 +596,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
     }catch(e){}
   }
   function boom(){
-    if(!AC) return;
+    if(!rodando()) return;
     if(BUF.length){
       try{
         var src = AC.createBufferSource(), gn = AC.createGain();
@@ -699,8 +705,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   }
   if(!still){
     requestAnimationFrame(frame);
-    document.addEventListener("pointerdown", function(e){
-      if(e.target.closest("a,button,input,figure,.lb")) return;
+    document.addEventListener("click", function(e){
+      if(e.target.closest("a,button,input,figure,.lb,summary")) return;
       ensureAudio(); launch(e.clientX,0,true);
     });
   } else {
@@ -710,24 +716,35 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   }
 
 
-  // ---- Entrada: os fogos começam sozinhos; o som toca assim que o navegador permitir ----
+  // ---- Entrada: fogos começam sozinhos; o som é liberado no primeiro toque/clique/tecla VÁLIDO ----
   (function(){
-    var liberado = false, evs = ["pointerdown","keydown","touchend"];
-    function liberar(){
-      if(liberado) return;
-      liberado = true;
-      evs.forEach(function(t){ removeEventListener(t, liberar, true); });
-      ensureAudio();
-      if(!still){ for(var i=0;i<5;i++) launch(W*(.15+.7*i/4), i*260, true); }
-    }
     if(still) return;
+    var evs = ["touchend","click","keydown","mouseup"], salvou = false;
+    function silencio(){      // truque do iOS: toca um instante de silêncio dentro do gesto
+      try{ var b = AC.createBuffer(1,1,22050), n = AC.createBufferSource(); n.buffer = b; n.connect(AC.destination); n.start(0); }catch(e){}
+    }
+    function tentar(){
+      ensureAudio(); silencio();
+      setTimeout(function(){
+        if(!rodando()) return;                       // não liberou: mantém os ouvintes e tenta no próximo toque
+        evs.forEach(function(t){ removeEventListener(t, tentar, true); });
+        if(!salvou){ salvou = true; for(var i=0;i<5;i++) launch(W*(.15+.7*i/4), i*260, true); }
+      }, 120);
+    }
     setTimeout(function(){
       ensureAudio();
-      var ok = !!(AC && AC.state==="running");
-      finale(ok);
-      if(ok) liberado = true;
-    }, 900);
-    evs.forEach(function(t){ addEventListener(t, liberar, true); });
+      setTimeout(function(){
+        var ok = rodando();
+        finale(ok);
+        if(ok){ salvou = true; evs.forEach(function(t){ removeEventListener(t, tentar, true); }); }
+      }, 150);
+    }, 700);
+    evs.forEach(function(t){ addEventListener(t, tentar, true); });
+    document.addEventListener("visibilitychange", function(){
+      if(!AC) return;
+      if(document.hidden){ try{ AC.suspend(); }catch(e){} }
+      else { ensureAudio(); }
+    });
   })();
 })();
 </script>
