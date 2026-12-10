@@ -11,6 +11,20 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#a07a2c">
+<meta name="description" content="Réveillon 2027 no Rancho Fortaleza, em Lagoa da Confusão (TO). Quinta-feira, 31 de dezembro. Veja local, valores e confirme sua presença.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Réveillon no Rancho Fortaleza">
+<meta property="og:title" content="Você está convidado: Réveillon 2027 no Rancho Fortaleza">
+<meta property="og:description" content="Quinta-feira, 31 de dezembro · Lagoa da Confusão, TO. Toque para ver o local, os valores e confirmar presença.">
+<meta property="og:url" content="https://reveillonrancho.com.br/">
+<meta property="og:image" content="https://reveillonrancho.com.br/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Convite dourado: Réveillon 2027 no Rancho Fortaleza, quinta-feira, 31 de dezembro">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://reveillonrancho.com.br/">
 <meta name="claude:search" content="Convite digital de Réveillon em tons de branco e dourado com fogos de artifício animados, contagem regressiva, botão de rota no mapa, valores, chave Pix e confirmação de presença por WhatsApp. Visual rústico chique, com título dourado brilhante e mapa ilustrado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,8 +91,16 @@ dt{color:var(--muted)} dd{margin:0;font-weight:500}
 .tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;font-family:var(--body);font-weight:600}
 .regra strong{display:block;font:600 21px var(--display);color:var(--ink);margin-bottom:2px}
 .regra{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(207,169,79,.12);border-radius:0 10px 10px 0;font-size:14px}
-.pix{margin-top:14px;border:1px dashed var(--gold);border-radius:10px;padding:14px;font-size:14px;word-break:break-all}
-.pix strong{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:600}
+.pix{position:relative;margin-top:18px;border:1px solid var(--gold-2);border-radius:18px;padding:20px 20px 18px;text-align:center;overflow:hidden;
+  background:linear-gradient(160deg,#fffdf6 0%,#f8efd2 100%);box-shadow:0 8px 24px rgba(160,122,44,.14),inset 0 0 0 4px rgba(255,255,255,.7)}
+.pix::before{content:"";position:absolute;inset:6px;border:1px dashed rgba(160,122,44,.35);border-radius:13px;pointer-events:none}
+.pix-head{display:flex;align-items:center;justify-content:center;gap:8px;font:600 12px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.pix-head svg{width:22px;height:22px;flex:none}
+.pix-k{display:block;margin-top:14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pix-num{display:block;margin:2px 0 0;font:600 clamp(28px,8vw,36px)/1.2 var(--display);color:var(--ink);letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums;word-break:normal}
+.pix .btn{margin-top:14px;width:100%;max-width:300px}
+.pix .btn.ok{background:#4d6b3a;border-color:#4d6b3a;color:#fff}
+.pix-msg{margin:10px 0 0;min-height:1.2em;font-size:13px;color:var(--muted)}
 
 label{display:block;font-size:13px;font-weight:600;margin-top:14px;color:var(--muted)}
 input[type=text]{width:100%;margin-top:6px;font:500 16px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:46px}
@@ -110,6 +132,9 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .lb img{max-width:100%;max-height:100%;border-radius:8px;object-fit:contain}
 .lb button{position:absolute;background:rgba(0,0,0,.35);color:#f3dc92;border-color:#cfa94f}
 .lb .x{top:10px;right:10px}.lb .p{left:8px;top:50%}.lb .n{right:8px;top:50%}
+.share{font-family:var(--body);font-style:normal;margin-bottom:26px}
+.share p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.share .share-msg{margin:10px 0 0;min-height:1.2em;font-size:13px}
 footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
 @media (max-width:420px){dl{grid-template-columns:1fr;gap:2px 0}dt{margin-top:8px}}
 
@@ -222,13 +247,12 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     </ul>
     <p class="regra"><strong>Bebidas à venda no local</strong>Não é permitido levar bebida de fora.</p>
     <div class="pix">
-      <strong>Chave Pix · celular</strong>
-      <span id="pix-text">Será informada em breve.</span>
+      <div class="pix-head"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3.2" transform="rotate(45 12 12)" fill="none" stroke="#a07a2c" stroke-width="1.8"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1" transform="rotate(45 12 12)" fill="#a07a2c"/></svg><span>Pagamento via Pix</span></div>
+      <span class="pix-k">Chave · celular</span>
+      <span class="pix-num" id="pix-text">Será informada em breve.</span>
+      <a class="btn" id="pix-btn" role="button" tabindex="0" aria-disabled="true">Copiar chave Pix</a>
+      <p class="pix-msg" id="pix-msg" aria-live="polite"></p>
     </div>
-    <div class="actions">
-      <a class="btn ghost" id="pix-btn" role="button" tabindex="0" aria-disabled="true">Copiar chave Pix</a>
-    </div>
-    <p class="muted" id="pix-msg" aria-live="polite"></p>
   </section>
 
   <section>
@@ -251,7 +275,10 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     </div>
   </section>
 
-  <footer>Feliz 2027!</footer>
+  <footer>
+    <div class="share"><p>Conhece alguém que vai gostar? Mande o convite.</p><button type="button" class="btn" id="btn-share">Compartilhar convite</button><p class="share-msg" id="share-msg" aria-live="polite"></p></div>
+    Feliz 2027!
+  </footer>
 </main>
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
@@ -336,6 +363,20 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
   }
   tick(); setInterval(tick, 1000);
 
+
+  // ---- Compartilhar ----
+  (function(){
+    var btn = document.getElementById("btn-share"), msg = document.getElementById("share-msg");
+    var url = "https://reveillonrancho.com.br/", txt = "Você está convidado para o Réveillon 2027 no Rancho Fortaleza! Quinta-feira, 31 de dezembro, em Lagoa da Confusão. Veja o convite:";
+    btn.addEventListener("click", function(){
+      if(navigator.share){
+        navigator.share({title:"Réveillon 2027 no Rancho Fortaleza", text:txt, url:url}).catch(function(){});
+      }else{
+        window.open("https://wa.me/?text="+encodeURIComponent(txt+" "+url), "_blank", "noopener,noreferrer");
+        msg.textContent = "Abrindo o WhatsApp para você escolher quem recebe.";
+      }
+    });
+  })();
   // ---- Pix ----
   var pixBtn = document.getElementById("pix-btn"), pixMsg = document.getElementById("pix-msg");
   if(PIX){
@@ -344,7 +385,7 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
   }
   function copyPix(){
     if(!PIX) return;
-    var ok = function(){ pixMsg.textContent = "Chave copiada."; };
+    var ok = function(){ pixMsg.textContent = "Pronto! Cole no app do seu banco."; pixBtn.classList.add("ok"); pixBtn.textContent = "Chave copiada ✓"; setTimeout(function(){ pixBtn.classList.remove("ok"); pixBtn.textContent = "Copiar chave Pix"; }, 2800); };
     var fail = function(){ pixMsg.textContent = "Não consegui copiar. Selecione a chave acima e copie."; };
     try{ navigator.clipboard.writeText(PIX).then(ok, fail); }catch(e){ fail(); }
   }
