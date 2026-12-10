@@ -135,14 +135,55 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .share{font-family:var(--body);font-style:normal;margin-bottom:26px}
 .share p{margin:0 0 12px;font-size:14px;color:var(--muted)}
 .share .share-msg{margin:10px 0 0;min-height:1.2em;font-size:13px}
+.prog ol{list-style:none;margin:18px 0 0;padding:0;position:relative}
+.prog ol::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--gold-2),var(--gold),var(--gold-2))}
+.prog ol li{position:relative;padding:0 0 18px 34px}
+.prog ol li:last-child{padding-bottom:0}
+.prog ol li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.prog time{display:block;font:600 26px/1.1 var(--display);color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.prog ol li span{display:block;margin-top:2px;font-size:15px}
+.prog ol li small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.prog ol li.virada::before{background:var(--gold);box-shadow:0 0 0 5px rgba(207,169,79,.28)}
+.prog ol li.virada time{font-size:32px}
+.prog ol li.virada span{font-weight:600}
+.tabs{display:flex;gap:6px;margin-top:16px;padding:4px;background:rgba(207,169,79,.16);border-radius:999px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;font:600 14px var(--body);letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.tabs button[aria-selected="true"]{background:var(--gold);color:var(--on-gold);box-shadow:0 2px 8px rgba(160,122,44,.3)}
+.menu{display:grid;gap:18px;margin-top:20px}
+.menu h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:600 23px var(--display);color:var(--gold)}
+.menu h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-2),transparent)}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu li{padding:5px 0;font-size:15px;border-bottom:1px dashed var(--line)}
+.menu li:last-child{border-bottom:0}
+.menu-note{margin-top:16px;text-align:center}
 footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
 @media (max-width:420px){dl{grid-template-columns:1fr;gap:2px 0}dt{margin-top:8px}}
 
+h1{padding:.16em .2em .12em;margin:-.16em -.2em -.12em}
+/* ===== Contagem: sem caixas nem barras, na mesma letra de assinatura do título ===== */
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:520px;margin:26px auto 0}
+.count div{position:relative;background:none;border:0;border-radius:0;box-shadow:none;padding:0 2px;text-align:center;-webkit-backdrop-filter:none;backdrop-filter:none}
+.count b{display:block;font:400 clamp(46px,13vw,62px)/1 var(--script);padding:.14em .12em .08em;margin:-.14em 0 -.08em;
+  background:linear-gradient(100deg,#7a5c1c 0%,#b88f35 35%,#e0bb62 50%,#b88f35 65%,#7a5c1c 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:brilho 6s ease-in-out infinite}
+.count span{display:block;margin-top:2px;font:400 clamp(20px,5.5vw,26px)/1.1 var(--script);letter-spacing:.01em;text-transform:none;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.count b{animation:none}}
+/* ===== Revisão de design: uma só linguagem (letra de assinatura dourada + cartões leves) ===== */
+section{background:rgba(255,254,250,.96);border:1px solid rgba(207,169,79,.3);border-radius:22px;padding:26px 22px 26px;margin-top:22px;
+  box-shadow:0 14px 44px rgba(160,122,44,.07);-webkit-backdrop-filter:none;backdrop-filter:none}
+h2{font:400 clamp(46px,13vw,58px)/1.1 var(--script);text-align:center;margin:0 0 4px;padding:.12em .2em .1em;
+  background:linear-gradient(100deg,#6f531a 0%,#a8812c 35%,#cda54a 52%,#a07a2c 72%,#6f531a 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+h2::after{display:none}
+h2 .tag{-webkit-text-fill-color:var(--gold);color:var(--gold);font-size:10px;vertical-align:middle;margin-left:10px}
+section.local>p,section.rsvp>p.muted{text-align:center}
+.pix{box-shadow:0 6px 18px rgba(160,122,44,.1),inset 0 0 0 4px rgba(255,255,255,.7)}
+.pix::before{display:none}
 /* ===== Computador (telas largas). Celular não é afetado. ===== */
 @media (min-width:1000px){
   body{background-image:radial-gradient(ellipse 70% 60% at 50% 0%,var(--glow),transparent 72%)}
-  .page{max-width:1180px;padding:0 40px 72px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;
-    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "rsvp rsvp" "foot foot"}
+  .page{max-width:1180px;padding:0 40px 72px;display:grid;grid-template-columns:1fr 1fr;gap:34px;
+    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "prog prog" "rsvp rsvp" "foot foot"}
   .page>*{margin-top:0}
   .hero{grid-area:hero;min-height:min(88vh,780px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 0 40px}
   .kicker{font-size:15px;margin-bottom:20px}
@@ -151,28 +192,39 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
   .rule{width:180px;margin:30px auto}
   .date{font-size:40px}
   .date small{font-size:15px;margin-top:6px}
-  .count{width:100%;max-width:560px;gap:14px;margin-top:34px}
-  .count div{padding:18px 6px;border-radius:14px}
-  .count b{font-size:52px}
-  .count span{font-size:12px}
+  .count{width:100%;max-width:640px;margin-top:34px}
+  .count b{font-size:88px}
+  .count span{font-size:30px;margin-top:4px}
   #galeria{grid-area:gal;padding:30px 30px 24px}
-  .gal figure{flex-basis:46%}
+  .gal figure{flex-basis:calc((100% - 10px)/2)}
   .gal.uma figure{flex-basis:100%}
-  section{padding:32px 32px;border-radius:18px}
-  h2{font-size:34px}
-  section:nth-of-type(2){grid-area:local}
-  section:nth-of-type(3){grid-area:det}
-  section:nth-of-type(4){grid-area:val}
-  section:nth-of-type(5){grid-area:rsvp;max-width:720px;width:100%;justify-self:center}
-  section:nth-of-type(2){display:flex;flex-direction:column}
-  section:nth-of-type(2) .mapa{aspect-ratio:auto;flex:1;min-height:340px}
-  section:nth-of-type(2) .mapa img{position:absolute;inset:0}
+  section{padding:36px 36px 34px;border-radius:26px}
+  h2{font-size:64px}
+  section.local{grid-area:local}
+  section.det{grid-area:det}
+  section.val{grid-area:val}
+  .prog{grid-area:prog}
+  .tabs{max-width:420px;margin-left:auto;margin-right:auto}
+  .menu{grid-template-columns:repeat(3,1fr);gap:34px;margin-top:28px}
+  .prog ol{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:30px}
+  .prog ol::before{left:0;right:0;top:7px;bottom:auto;width:auto;height:2px}
+  .prog ol li{padding:28px 6px 0 0}
+  .prog ol li::before{top:0}
+  .prog time{font-size:30px}
+  .prog ol li.virada time{font-size:36px}
+  section.rsvp{grid-area:rsvp}
+  section.local{display:flex;flex-direction:column}
+  section.local .mapa{aspect-ratio:auto;flex:1;min-height:340px}
+  section.local .mapa img{position:absolute;inset:0}
   dl{font-size:17px;gap:14px 22px}
   .prices li{font-size:17px}
   .prices b{font-size:30px}
   .regra{font-size:15px}
   .regra strong{font-size:24px}
   .pix{font-size:16px}
+  .rsvp-row{display:grid;grid-template-columns:1.4fr 1fr auto;gap:28px;align-items:end;margin-top:6px}
+  .rsvp-row .actions{margin-top:0}
+  .rsvp-row label{margin-top:0}
   footer{grid-area:foot;margin-top:10px;font-size:28px}
   .btn{transition:transform .15s,box-shadow .15s}
   .btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(160,122,44,.28)}
@@ -203,7 +255,6 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
       <div><b id="cd-m">--</b><span>min</span></div>
       <div><b id="cd-s">--</b><span>seg</span></div>
     </div>
-    <div class="actions" style="justify-content:center;margin-top:20px"><button type="button" class="btn ghost" id="btn-fogos">Soltar fogos</button></div>
   </header>
 
   <section id="galeria" hidden>
@@ -212,7 +263,7 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     <div class="gal-ctl"><button type="button" id="g-prev" aria-label="Foto anterior">‹</button><span id="g-count" aria-live="polite"></span><button type="button" id="g-next" aria-label="Próxima foto">›</button></div>
   </section>
 
-  <section>
+  <section class="local">
     <h2>Local</h2>
     <p>Rancho Fortaleza<br><span class="muted">Lagoa da Confusão, TO · CEP 77493-000</span></p>
     <a class="mapa" href="https://www.google.com/maps/dir/?api=1&destination=-10.6963375,-49.8631587" target="_blank" rel="noopener noreferrer" aria-label="Mapa do Rancho Fortaleza, ao lado da rodovia TO-255 e do Rio Urubu. Toque para abrir a rota no Google Maps">
@@ -229,18 +280,18 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     </div>
   </section>
 
-  <section>
+  <section class="det">
     <h2>Detalhes</h2>
     <dl>
       <dt>Data</dt><dd>31/12/2026</dd>
-      <dt>Horário</dt><dd>A definir</dd>
+      <dt>Horário</dt><dd>A partir das 20h <span class="muted">(exemplo)</span></dd>
       <dt>Traje</dt><dd>Branco, com um toque de dourado <span class="muted">(sugestão)</span></dd>
       <dt>Ambiente</dt><dd>Festa no rancho, ao ar livre</dd>
       <dt>Mesas</dt><dd>Cada mesa acomoda 4 pessoas</dd>
     </dl>
   </section>
 
-  <section>
+  <section class="val">
     <h2>Valores</h2>
     <ul class="prices">
       <li><span>Valor por pessoa<br><small class="muted">Comida inclusa · cada mesa é para 4 pessoas</small></span><b>R$ 350</b></li>
@@ -255,11 +306,38 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     </div>
   </section>
 
-  <section>
+  <section class="prog" id="noite">
+    <h2>A noite <span class="tag">exemplo</span></h2>
+    <div class="tabs" role="tablist" aria-label="Programação e cardápio">
+      <button type="button" role="tab" id="tab-prog" aria-selected="true" aria-controls="pn-prog">Programação</button>
+      <button type="button" role="tab" id="tab-card" aria-selected="false" aria-controls="pn-card" tabindex="-1">Cardápio</button>
+    </div>
+    <div role="tabpanel" id="pn-prog" aria-labelledby="tab-prog">
+      <ol>
+        <li><time>20h</time><span>Recepção dos convidados</span><small>Boas-vindas e drinks</small></li>
+        <li><time>21h</time><span>Jantar</span><small>Mesas servidas</small></li>
+        <li><time>22h30</time><span>Música ao vivo</span><small>Show e pista</small></li>
+        <li><time>23h50</time><span>Contagem regressiva</span><small>Todos juntos</small></li>
+        <li class="virada"><time>00h</time><span>Queima de fogos e brinde</span><small>Feliz 2027!</small></li>
+        <li><time>00h30</time><span>Festa até amanhecer</span><small>Pista aberta</small></li>
+      </ol>
+    </div>
+    <div role="tabpanel" id="pn-card" aria-labelledby="tab-card" hidden>
+      <div class="menu">
+        <div><h3>Entradas</h3><ul><li>Pão de alho na brasa</li><li>Mandioca frita com queijo coalho</li><li>Salada de maionese da casa</li></ul></div>
+        <div><h3>Prato principal</h3><ul><li>Churrasco: picanha, costela e linguiça</li><li>Arroz, farofa e vinagrete</li><li>Feijão tropeiro</li></ul></div>
+        <div><h3>Sobremesa</h3><ul><li>Pudim de leite</li><li>Taça de frutas com calda</li><li>Café e doces da meia-noite</li></ul></div>
+      </div>
+      <p class="muted menu-note">Comida inclusa no valor. Bebidas vendidas no local.</p>
+    </div>
+  </section>
+
+  <section class="rsvp">
     <h2>Confirmar presença</h2>
     <p class="muted">Preencha e toque no botão. O WhatsApp abre com a mensagem pronta.</p>
-    <label for="nome">Seu nome</label>
-    <input type="text" id="nome" autocomplete="name" placeholder="Ex.: Maria Silva">
+    <div class="rsvp-row">
+      <div><label for="nome">Seu nome</label>
+    <input type="text" id="nome" autocomplete="name" placeholder="Ex.: Maria Silva"></div>
     <div class="steps">
       <div>
         <label for="ad-v">Adultos</label>
@@ -272,6 +350,7 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     </div>
     <div class="actions">
       <a class="btn" id="wa" href="#" target="_blank" rel="noopener noreferrer">Confirmar no WhatsApp</a>
+    </div>
     </div>
   </section>
 
@@ -328,11 +407,20 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
       }, {passive:true});
       upd();
     }
-    function upd(){ count.textContent = (cur+1) + " / " + list.length; }
+    function vis(){ var f = gal.firstElementChild; return f ? Math.max(1, Math.round(gal.clientWidth / (f.getBoundingClientRect().width+10))) : 1; }
+    function upd(){
+      var v = vis(), a = cur+1, b = Math.min(list.length, cur+v);
+      count.textContent = (v>1 && b>a ? a + "–" + b : a) + " / " + list.length;
+      document.querySelector(".gal-ctl").hidden = list.length<=v;
+    }
     function go(d){
       var f = gal.firstElementChild; if(!f) return;
-      gal.scrollBy({left: d*(f.getBoundingClientRect().width+10), behavior:"smooth"});
+      var w = f.getBoundingClientRect().width+10, max = gal.scrollWidth - gal.clientWidth;
+      if(d>0 && gal.scrollLeft >= max-4) gal.scrollTo({left:0, behavior:"smooth"});
+      else if(d<0 && gal.scrollLeft <= 4) gal.scrollTo({left:max, behavior:"smooth"});
+      else gal.scrollBy({left: d*w, behavior:"smooth"});
     }
+    addEventListener("resize", function(){ if(list.length) upd(); });
     document.getElementById("g-prev").addEventListener("click", function(){ go(-1); });
     document.getElementById("g-next").addEventListener("click", function(){ go(1); });
     gal.addEventListener("keydown", function(e){ if(e.key==="ArrowRight") go(1); if(e.key==="ArrowLeft") go(-1); });
@@ -376,6 +464,26 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
         msg.textContent = "Abrindo o WhatsApp para você escolher quem recebe.";
       }
     });
+  })();
+  // ---- Abas: Programação / Cardápio ----
+  (function(){
+    var tabs = [].slice.call(document.querySelectorAll(".tabs [role=tab]"));
+    function pick(t, focus){
+      tabs.forEach(function(x){
+        var on = x === t;
+        x.setAttribute("aria-selected", on ? "true" : "false");
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+      });
+      if(focus) t.focus();
+    }
+    tabs.forEach(function(t, i){
+      t.addEventListener("click", function(){ pick(t); });
+      t.addEventListener("keydown", function(e){
+        if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); pick(tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length], true); }
+      });
+    });
+    if(location.hash==="#cardapio") pick(document.getElementById("tab-card"));
   })();
   // ---- Pix ----
   var pixBtn = document.getElementById("pix-btn"), pixMsg = document.getElementById("pix-msg");
@@ -566,20 +674,38 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     update(dt, t); draw();
     requestAnimationFrame(frame);
   }
-  var btnF = document.getElementById("btn-fogos");
   if(!still){
     requestAnimationFrame(frame);
     document.addEventListener("pointerdown", function(e){
       if(e.target.closest("a,button,input,figure,.lb")) return;
       ensureAudio(); launch(e.clientX,0,true);
     });
-    btnF.addEventListener("click", function(){ ensureAudio(); finale(true); });
   } else {
-    btnF.hidden = true;
     burst(W*.3,H*.25); burst(W*.72,H*.35);
     for(var k=0;k<34;k++) update(1,0);
     draw();
   }
+
+
+  // ---- Entrada: os fogos começam sozinhos; o som toca assim que o navegador permitir ----
+  (function(){
+    var liberado = false, evs = ["pointerdown","keydown","touchend"];
+    function liberar(){
+      if(liberado) return;
+      liberado = true;
+      evs.forEach(function(t){ removeEventListener(t, liberar, true); });
+      ensureAudio();
+      if(!still){ for(var i=0;i<5;i++) launch(W*(.15+.7*i/4), i*260, true); }
+    }
+    if(still) return;
+    setTimeout(function(){
+      ensureAudio();
+      var ok = !!(AC && AC.state==="running");
+      finale(ok);
+      if(ok) liberado = true;
+    }, 900);
+    evs.forEach(function(t){ addEventListener(t, liberar, true); });
+  })();
 })();
 </script>
 </body>
