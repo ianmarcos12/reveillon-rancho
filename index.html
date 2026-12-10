@@ -54,7 +54,13 @@ body{
 
 .test{margin:14px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 
-.hero{text-align:center;padding:34px 0 28px}
+.hero{position:relative;text-align:center;padding:34px 0 64px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.hero .count{width:100%}
+.cue{position:absolute;left:50%;bottom:20px;width:28px;height:28px;margin-left:-14px;color:var(--gold);opacity:.8;animation:desce 2.2s ease-in-out infinite}
+.cue svg{display:block;width:100%;height:100%}
+@keyframes desce{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(8px);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.cue{animation:none}}
+@media (max-height:820px){.hero{padding:24px 0 56px}h1{font-size:min(var(--h1,100px),15vh)!important}.count b{font-size:min(62px,8vh)!important}.hero .count{margin-top:14px}}
 .kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 14px}
 h1{font-family:var(--script);font-weight:600;font-size:clamp(46px,13vw,76px);line-height:1;margin:0;text-wrap:balance;color:var(--ink)}
 h1{font-weight:400;font-size:clamp(56px,17vw,96px);line-height:1.05;color:var(--gold)}
@@ -156,6 +162,16 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .menu li{padding:5px 0;font-size:15px;border-bottom:1px dashed var(--line)}
 .menu li:last-child{border-bottom:0}
 .menu-note{margin-top:16px;text-align:center}
+.prog summary{display:block;list-style:none;cursor:pointer;text-align:center;border-radius:14px}
+.prog summary::-webkit-details-marker{display:none}
+.prog summary:focus-visible{outline:3px solid var(--gold-2);outline-offset:6px}
+.prog summary h2{margin-bottom:0}
+.sum-hint{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font:600 11px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.sum-hint svg{width:16px;height:16px;transition:transform .3s}
+.prog details[open] .sum-hint svg{transform:rotate(180deg)}
+.h-open{display:none}.prog details[open] .h-open{display:inline}.prog details[open] .h-closed{display:none}
+.prog details[open] .tabs{margin-top:16px}
+@media (max-width:700px){.gal figure{aspect-ratio:16/11}}
 footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
 @media (max-width:420px){dl{grid-template-columns:1fr;gap:2px 0}dt{margin-top:8px}}
 
@@ -185,7 +201,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   .page{max-width:1180px;padding:0 40px 72px;display:grid;grid-template-columns:1fr 1fr;gap:34px;
     grid-template-areas:"hero hero" "gal gal" "local det" "local val" "prog prog" "rsvp rsvp" "foot foot"}
   .page>*{margin-top:0}
-  .hero{grid-area:hero;min-height:min(88vh,780px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 0 40px}
+  .hero{grid-area:hero;padding:48px 0 72px}
   .kicker{font-size:15px;margin-bottom:20px}
   h1{font-size:clamp(120px,11vw,168px);line-height:1}
   .sub{font-size:19px;margin-top:20px}
@@ -255,6 +271,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       <div><b id="cd-m">--</b><span>min</span></div>
       <div><b id="cd-s">--</b><span>seg</span></div>
     </div>
+    <span class="cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </header>
 
   <section id="galeria" hidden>
@@ -307,7 +324,11 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   </section>
 
   <section class="prog" id="noite">
-    <h2>A noite <span class="tag">exemplo</span></h2>
+    <details>
+    <summary>
+      <h2>A noite <span class="tag">exemplo</span></h2>
+      <span class="sum-hint"><span class="h-closed">Programação e cardápio</span><span class="h-open">Recolher</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </summary>
     <div class="tabs" role="tablist" aria-label="Programação e cardápio">
       <button type="button" role="tab" id="tab-prog" aria-selected="true" aria-controls="pn-prog">Programação</button>
       <button type="button" role="tab" id="tab-card" aria-selected="false" aria-controls="pn-card" tabindex="-1">Cardápio</button>
@@ -330,6 +351,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       </div>
       <p class="muted menu-note">Comida inclusa no valor. Bebidas vendidas no local.</p>
     </div>
+      </details>
   </section>
 
   <section class="rsvp">
@@ -483,6 +505,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
         if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); pick(tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length], true); }
       });
     });
+    if(location.hash==="#cardapio" || location.hash==="#noite"){ document.querySelector("#noite details").open = true; }
     if(location.hash==="#cardapio") pick(document.getElementById("tab-card"));
   })();
   // ---- Pix ----
