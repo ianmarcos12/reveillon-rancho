@@ -334,11 +334,19 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
   addEventListener("resize", size); size();
 
   // ---- Som dos fogos (sintetizado, sem arquivos; só toca depois de um toque do usuário) ----
-  var AC = null;
+  var AC = null, RAW = [], BUF = [], decoded = false;
+  var SFX = ["boom1","boom2","boom3","boom4"];   // gravações reais de fogos (domínio público, Wikimedia Commons)
+  try{ SFX.forEach(function(n){ fetch("sounds/"+n+".mp3").then(function(r){ return r.arrayBuffer(); }).then(function(ab){ RAW.push(ab); }).catch(function(){}); }); }catch(e){}
+  function decodeSfx(){
+    if(decoded || !AC || !RAW.length) return;
+    decoded = true;
+    RAW.forEach(function(ab){ try{ AC.decodeAudioData(ab, function(b){ BUF.push(b); }, function(){}); }catch(e){} });
+  }
   function ensureAudio(){
     try{
       if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
       if(AC && AC.state==="suspended") AC.resume();
+      decodeSfx();
     }catch(e){ AC = null; }
   }
   function noiseBuf(sec){
@@ -357,6 +365,16 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
   }
   function boom(){
     if(!AC) return;
+    if(BUF.length){
+      try{
+        var src = AC.createBufferSource(), gn = AC.createGain();
+        src.buffer = BUF[Math.floor(Math.random()*BUF.length)];
+        src.playbackRate.value = .92 + Math.random()*.16;
+        gn.gain.value = .85;
+        src.connect(gn); gn.connect(AC.destination); src.start();
+        return;
+      }catch(e){}
+    }
     try{
       var t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
       s.buffer = noiseBuf(1.2); f.type = "lowpass";
@@ -409,7 +427,6 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     if(t>nextFinale){ finale(); nextFinale = t + 24000; }
     rockets = rockets.filter(function(r){
       if(r.wait>0){ r.wait -= dt*16.7; return true; }
-      if(r.loud && !r.sfx){ r.sfx = true; whistle(); }
       r.py = r.y; r.y += r.v*dt;
       add(r.x+rnd(-1,1), r.y+6, rnd(.8,2.3), rnd(.1,.6), r.c, {dec:.045,g:.02,d:.95,tw:1});
       if(r.y <= r.ty){ burst(r.x,r.y,r.loud); return false; }
