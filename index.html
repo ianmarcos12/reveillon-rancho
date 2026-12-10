@@ -172,6 +172,24 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .h-open{display:none}.prog details[open] .h-open{display:inline}.prog details[open] .h-closed{display:none}
 .prog details[open] .tabs{margin-top:16px}
 @media (max-width:700px){.gal figure{aspect-ratio:16/11}}
+.hero{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dica{position:absolute;left:0;right:0;bottom:58px;margin:0;font:600 11px var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:0;animation:dica 1s ease 2.4s forwards}
+.dica.some{animation:none;opacity:0;transition:opacity .6s}
+@keyframes dica{to{opacity:.85}}
+.vov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none;background:rgba(253,248,236,.8)}
+.virada-on .vov{display:flex}
+.virada-on #fx{z-index:40}
+.virada-on body{overflow:hidden}
+.vn{font:400 clamp(160px,55vmin,520px)/1 var(--script);padding:.1em .2em;background:linear-gradient(100deg,#7a5c1c,#c49d44 45%,#e8c76a 55%,#a07a2c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 28px rgba(240,207,112,.55));display:none}
+.vn.pop{animation:pop 1s cubic-bezier(.2,.9,.2,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.08);opacity:1}100%{transform:scale(.92);opacity:.85}}
+.vf{display:none;flex-direction:column;align-items:center;font-family:var(--script);line-height:.95}
+.vf span{font-size:clamp(60px,15vw,150px);color:#a07a2c}
+.vf strong{font-weight:400;font-size:clamp(110px,34vw,330px);padding:.08em .15em;background:linear-gradient(100deg,#7a5c1c,#c49d44 40%,#f0d77a 50%,#a07a2c 70%,#7a5c1c);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:brilho 3s ease-in-out infinite}
+.vf small{font:600 clamp(11px,2.6vw,16px) var(--body);letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+.vf.show{display:flex;animation:feliz 1.6s cubic-bezier(.2,.9,.2,1) both}
+@keyframes feliz{from{transform:scale(.6);opacity:0;filter:blur(14px)}to{transform:none;opacity:1;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.dica{animation:none;opacity:.85}.vn.pop,.vf.show{animation:none}}
 footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
 @media (max-width:420px){dl{grid-template-columns:1fr;gap:2px 0}dt{margin-top:8px}}
 
@@ -256,6 +274,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="vov" id="vov" aria-live="assertive"><div class="vn" id="vn"></div><div class="vf" id="vf"><span>Feliz</span><strong>2027!</strong><small>Que seja dourado.</small></div></div>
 
 <main class="page">
 
@@ -271,6 +290,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       <div><b id="cd-m">--</b><span>min</span></div>
       <div><b id="cd-s">--</b><span>seg</span></div>
     </div>
+    <p class="dica" id="dica" aria-hidden="true">Passe o dedo pela tela ✦</p>
     <span class="cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </header>
 
@@ -395,7 +415,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   // ---- Configuração (edite aqui) ----
   var PIX = "63992144878";     // chave Pix (celular)
   var WHATS = "5563992144878";
-  var VIRADA = new Date(2027,0,1,0,0,0);
+  var VIRADA = new Date("2027-01-01T00:00:00-03:00");
 
   var palette = ["#a07a2c","#cfa94f","#b8923a","#8a6a22"];
 
@@ -745,6 +765,54 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       if(document.hidden){ try{ AC.suspend(); }catch(e){} }
       else { ensureAudio(); }
     });
+  })();
+
+  // ---- Faíscas que seguem o dedo/mouse; ao soltar depois de arrastar, estoura um fogo ----
+  (function(){
+    if(still) return;
+    var drawing=false, lx=0, ly=0, dist=0, dica=document.getElementById("dica");
+    function faisca(x,y){ for(var i=0;i<3;i++) add(x+rnd(-5,5), y+rnd(-5,5), rnd(0,6.28), rnd(.3,1.7), pick(), {dec:rnd(.018,.04),g:.035,d:.96,tw:1}); }
+    function trilha(x,y){
+      var dx=x-lx, dy=y-ly, d=Math.sqrt(dx*dx+dy*dy), n=Math.max(1,Math.floor(d/12));
+      for(var i=1;i<=n;i++) faisca(lx+dx*i/n, ly+dy*i/n);
+      dist+=d; lx=x; ly=y;
+      if(dica && dist>30){ dica.classList.add("some"); dica=null; }
+    }
+    document.addEventListener("pointerdown", function(e){ if(e.pointerType==="mouse") return; drawing=true; lx=e.clientX; ly=e.clientY; dist=0; }, {passive:true});
+    document.addEventListener("pointermove", function(e){
+      if(e.pointerType==="mouse"){ if(lx===0&&ly===0){ lx=e.clientX; ly=e.clientY; } trilha(e.clientX,e.clientY); }
+      else if(drawing) trilha(e.clientX,e.clientY);
+    }, {passive:true});
+    function soltou(e){
+      if(drawing && dist>70 && !(e.target&&e.target.closest&&e.target.closest("a,button,input"))){ ensureAudio(); burst(e.clientX,e.clientY,true); }
+      drawing=false; dist=0;
+    }
+    document.addEventListener("pointerup", soltou, {passive:true});
+    document.addEventListener("pointercancel", function(){ drawing=false; dist=0; }, {passive:true});
+  })();
+
+  // ---- A virada de verdade: contagem 10..1 na tela e "Feliz 2027!" à meia-noite ----
+  (function(){
+    var root=document.documentElement, vn=document.getElementById("vn"), vf=document.getElementById("vf"), estado=0, ultimo=-1, loop=null;
+    function liga(){ root.classList.add("virada-on"); window.scrollTo(0,0); }
+    function desliga(){ root.classList.remove("virada-on"); vn.style.display="none"; vf.classList.remove("show"); }
+    function check(){
+      var ms = VIRADA - Date.now();
+      if(ms>0 && ms<=10500){
+        var n = Math.ceil(ms/1000);
+        if(n!==ultimo){
+          ultimo=n; estado=1; liga(); vf.classList.remove("show");
+          vn.style.display="block"; vn.textContent=n; vn.classList.remove("pop"); void vn.offsetWidth; vn.classList.add("pop");
+          launch(null,0,true); if(n<=3) launch(null,150,true);
+        }
+      } else if(ms<=0 && ms>-60000 && estado<2){
+        estado=2; liga(); vn.style.display="none"; vf.classList.add("show");
+        finale(true); loop=setInterval(function(){ finale(true); if(Math.random()<.5) salvo(4); }, 2200);
+        setTimeout(function(){ clearInterval(loop); }, 40000);
+        setTimeout(desliga, 48000);
+      } else if(ms>10500 && estado>0){ estado=0; ultimo=-1; clearInterval(loop); desliga(); }
+    }
+    if(!still) setInterval(check, 200);
   })();
 })();
 </script>
