@@ -333,17 +333,57 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
   }
   addEventListener("resize", size); size();
 
-  function launch(x, delay){
-    rockets.push({x: x==null ? rnd(W*.08,W*.92) : x, y:H, ty:H*rnd(.1,.45), v:-rnd(5,7.5), wait:delay||0, c:pick()});
+  // ---- Som dos fogos (sintetizado, sem arquivos; só toca depois de um toque do usuário) ----
+  var AC = null;
+  function ensureAudio(){
+    try{
+      if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
+      if(AC && AC.state==="suspended") AC.resume();
+    }catch(e){ AC = null; }
+  }
+  function noiseBuf(sec){
+    var n = Math.floor(AC.sampleRate*sec), b = AC.createBuffer(1,n,AC.sampleRate), d = b.getChannelData(0);
+    for(var i=0;i<n;i++) d[i] = Math.random()*2-1;
+    return b;
+  }
+  function whistle(){
+    if(!AC) return;
+    try{
+      var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(500,t); o.frequency.exponentialRampToValueAtTime(1800,t+.9);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.05,t+.1); g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+.95);
+    }catch(e){}
+  }
+  function boom(){
+    if(!AC) return;
+    try{
+      var t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = noiseBuf(1.2); f.type = "lowpass";
+      f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(120,t+.8);
+      g.gain.setValueAtTime(.38,t); g.gain.exponentialRampToValueAtTime(.001,t+1);
+      s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
+      for(var i=0;i<7;i++){            // crepitar depois da explosão
+        var tt = t + .15 + Math.random()*.7, c = AC.createBufferSource(), h = AC.createBiquadFilter(), cg = AC.createGain();
+        c.buffer = noiseBuf(.05); h.type = "highpass"; h.frequency.value = 2500;
+        cg.gain.setValueAtTime(.09,tt); cg.gain.exponentialRampToValueAtTime(.001,tt+.05);
+        c.connect(h); h.connect(cg); cg.connect(AC.destination); c.start(tt);
+      }
+    }catch(e){}
+  }
+
+  function launch(x, delay, loud){
+    rockets.push({x: x==null ? rnd(W*.08,W*.92) : x, y:H, ty:H*rnd(.1,.45), v:-rnd(5,7.5), wait:delay||0, c:pick(), loud:!!loud});
   }
   function salvo(n){ for(var i=0;i<n;i++) launch(null, i*320); }
-  function finale(){ for(var i=0;i<9;i++) launch(W*(.1+.8*i/8), i*230); }
+  function finale(loud){ for(var i=0;i<9;i++) launch(W*(.1+.8*i/8), i*230, loud); }
 
   function add(x,y,a,sp,col,o){
     if(sparks.length>1300) return;
     sparks.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:o.dec,c:col,g:o.g,d:o.d,tw:o.tw});
   }
-  function burst(x,y){
+  function burst(x,y,loud){
+    if(loud) boom();
     var col = pick(), col2 = pick(), t = Math.random(), i, n, a;
     flashes.push({x:x,y:y,r:rnd(90,150),life:1});
     if(t<.3){                         // peônia: esfera cheia
@@ -369,9 +409,10 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     if(t>nextFinale){ finale(); nextFinale = t + 24000; }
     rockets = rockets.filter(function(r){
       if(r.wait>0){ r.wait -= dt*16.7; return true; }
+      if(r.loud && !r.sfx){ r.sfx = true; whistle(); }
       r.py = r.y; r.y += r.v*dt;
       add(r.x+rnd(-1,1), r.y+6, rnd(.8,2.3), rnd(.1,.6), r.c, {dec:.045,g:.02,d:.95,tw:1});
-      if(r.y <= r.ty){ burst(r.x,r.y); return false; }
+      if(r.y <= r.ty){ burst(r.x,r.y,r.loud); return false; }
       return true;
     });
     sparks = sparks.filter(function(s){
@@ -418,9 +459,9 @@ footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:i
     requestAnimationFrame(frame);
     document.addEventListener("pointerdown", function(e){
       if(e.target.closest("a,button,input,figure,.lb")) return;
-      launch(e.clientX);
+      ensureAudio(); launch(e.clientX,0,true);
     });
-    btnF.addEventListener("click", function(){ finale(); });
+    btnF.addEventListener("click", function(){ ensureAudio(); finale(true); });
   } else {
     btnF.hidden = true;
     burst(W*.3,H*.25); burst(W*.72,H*.35);
