@@ -112,6 +112,53 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .lb .x{top:10px;right:10px}.lb .p{left:8px;top:50%}.lb .n{right:8px;top:50%}
 footer{text-align:center;margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold)}
 @media (max-width:420px){dl{grid-template-columns:1fr;gap:2px 0}dt{margin-top:8px}}
+
+/* ===== Computador (telas largas). Celular não é afetado. ===== */
+@media (min-width:1000px){
+  body{background-image:radial-gradient(ellipse 70% 60% at 50% 0%,var(--glow),transparent 72%)}
+  .page{max-width:1180px;padding:0 40px 72px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;
+    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "rsvp rsvp" "foot foot"}
+  .page>*{margin-top:0}
+  .hero{grid-area:hero;min-height:min(88vh,780px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 0 40px}
+  .kicker{font-size:15px;margin-bottom:20px}
+  h1{font-size:clamp(120px,11vw,168px);line-height:1}
+  .sub{font-size:19px;margin-top:20px}
+  .rule{width:180px;margin:30px auto}
+  .date{font-size:40px}
+  .date small{font-size:15px;margin-top:6px}
+  .count{width:100%;max-width:560px;gap:14px;margin-top:34px}
+  .count div{padding:18px 6px;border-radius:14px}
+  .count b{font-size:52px}
+  .count span{font-size:12px}
+  #galeria{grid-area:gal;padding:30px 30px 24px}
+  .gal figure{flex-basis:46%}
+  .gal.uma figure{flex-basis:100%}
+  section{padding:32px 32px;border-radius:18px}
+  h2{font-size:34px}
+  section:nth-of-type(2){grid-area:local}
+  section:nth-of-type(3){grid-area:det}
+  section:nth-of-type(4){grid-area:val}
+  section:nth-of-type(5){grid-area:rsvp;max-width:720px;width:100%;justify-self:center}
+  section:nth-of-type(2){display:flex;flex-direction:column}
+  section:nth-of-type(2) .mapa{aspect-ratio:auto;flex:1;min-height:340px}
+  section:nth-of-type(2) .mapa img{position:absolute;inset:0}
+  dl{font-size:17px;gap:14px 22px}
+  .prices li{font-size:17px}
+  .prices b{font-size:30px}
+  .regra{font-size:15px}
+  .regra strong{font-size:24px}
+  .pix{font-size:16px}
+  footer{grid-area:foot;margin-top:10px;font-size:28px}
+  .btn{transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(160,122,44,.28)}
+}
+@media (min-width:1000px) and (hover:hover){
+  .mapa .tocar{font-size:0;padding:0}
+  .mapa .tocar::after{content:"Clique para abrir a rota";font-size:12px;padding:5px 12px;display:inline-block}
+}
+@media (min-width:1700px){
+  .page{max-width:1320px}
+}
 </style>
 </head>
 <body>
