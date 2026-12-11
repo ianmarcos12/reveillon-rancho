@@ -371,7 +371,7 @@ body.trava{overflow:hidden}
       <div><b id="cd-m">--</b><span>min</span></div>
       <div><b id="cd-s">--</b><span>seg</span></div>
     </div>
-    <p class="dica" id="dica" aria-hidden="true">Passe o dedo pela tela ✦</p>
+    <p class="dica" id="dica" aria-hidden="true">Toque na tela ✦</p>
     <span class="cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </header>
 
@@ -896,7 +896,7 @@ body.trava{overflow:hidden}
     sparks.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:o.dec,c:col,g:o.g,d:o.d,tw:o.tw});
   }
   function burst(x,y,loud){
-    if(loud) boom();
+    if(loud || rodando()) boom();
     var col = pick(), col2 = pick(), t = Math.random(), i, n, a;
     flashes.push({x:x,y:y,r:rnd(90,150),life:1});
     if(t<.3){                         // peônia: esfera cheia
@@ -922,6 +922,7 @@ body.trava{overflow:hidden}
     if(t>nextFinale){ finale(); nextFinale = t + 24000; }
     rockets = rockets.filter(function(r){
       if(r.wait>0){ r.wait -= dt*16.7; return true; }
+      if(!r.w){ r.w = 1; if(rodando()) whistle(); }
       r.py = r.y; r.y += r.v*dt;
       add(r.x+rnd(-1,1), r.y+6, rnd(.8,2.3), rnd(.1,.6), r.c, {dec:.045,g:.02,d:.95,tw:1});
       if(r.y <= r.ty){ burst(r.x,r.y,r.loud); return false; }
@@ -991,6 +992,7 @@ body.trava{overflow:hidden}
       setTimeout(function(){
         if(!rodando()) return;                       // não liberou: mantém os ouvintes e tenta no próximo toque
         evs.forEach(function(t){ removeEventListener(t, tentar, true); });
+        var dk = document.getElementById("dica"); if(dk) dk.classList.add("some");
         if(!salvou){ salvou = true; for(var i=0;i<5;i++) launch(W*(.15+.7*i/4), i*260, true); }
       }, 120);
     }
