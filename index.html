@@ -217,7 +217,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 @media (min-width:1000px){
   body{background-image:radial-gradient(ellipse 70% 60% at 50% 0%,var(--glow),transparent 72%)}
   .page{max-width:1180px;padding:0 40px 72px;display:grid;grid-template-columns:1fr 1fr;gap:34px;
-    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "prog prog" "rsvp rsvp" "foot foot"}
+    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "mesas mesas" "prog prog" "rsvp rsvp" "foot foot"}
   .page>*{margin-top:0}
   .hero{grid-area:hero;padding:48px 0 72px}
   .kicker{font-size:15px;margin-bottom:20px}
@@ -238,6 +238,12 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   section.det{grid-area:det}
   section.val{grid-area:val}
   .prog{grid-area:prog}
+  section.mesas{grid-area:mesas}
+  .mesas .tabs{display:none}
+  .mesas .areas{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;margin-top:24px}
+  .mesas .areapanel{display:block!important;margin-top:0}
+  .mesas .plan svg{max-height:640px}
+  .menu.ceia ul{columns:4}
   .tabs{max-width:420px;margin-left:auto;margin-right:auto}
   .menu{grid-template-columns:repeat(3,1fr);gap:34px;margin-top:28px}
   .prog ol{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:30px}
@@ -270,6 +276,51 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 @media (min-width:1700px){
   .page{max-width:1320px}
 }
+
+/* Mapa de mesas */
+.mesas .areas{margin-top:16px}
+.mesas .tabs{margin-top:16px}
+.areapanel{margin-top:14px}
+.areapanel h3{margin:0 0 8px;font:600 22px var(--display);color:var(--gold)}
+.plan svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fffdf6}
+.plan text{font-family:var(--body)}
+.plan .piso{fill:#fbf3df;stroke:var(--gold-2);stroke-width:1.6;stroke-dasharray:5 4}
+.plan .pal{fill:rgba(207,169,79,.24);stroke:var(--gold);stroke-width:1.4}
+.plan .som rect{fill:#3a3226}
+.plan .som circle{fill:none;stroke:#cfa94f;stroke-width:1.6}
+.plan .rot{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
+.plan .rot.g{fill:var(--gold)}
+.plan .pista{fill:none;stroke:var(--gold-2);stroke-width:1.2;stroke-dasharray:3 4}
+.mesa{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.mesa rect{fill:#fffefa;stroke:var(--gold);stroke-width:1.4;transition:fill .15s}
+.mesa circle{fill:#dccb9b}
+.mesa text{font-size:11px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mesa:hover rect{fill:#f6ead0}
+.mesa:focus-visible rect{stroke-width:3.4;stroke:#6e521b}
+.mesa.sel rect{fill:var(--gold-2);stroke:#6e521b;stroke-width:2.6}
+.mesa.sel circle{fill:var(--gold)}
+.mesa.sel text{fill:#2f2616}
+.mesa.res{cursor:not-allowed}
+.mesa.res rect{fill:#e9e4d6;stroke:#b0a68b;stroke-dasharray:3 2}
+.mesa.res circle{fill:#d3cbb4}
+.mesa.res text{fill:#7d745b;text-decoration:line-through}
+.ilus{margin:12px 0 0}
+.ilus img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.ilus figcaption{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.leg li{display:inline-flex;align-items:center;gap:7px}
+.leg i{display:inline-block;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--gold);background:#fffefa}
+.leg i.s{background:var(--gold-2);border-color:#6e521b}
+.leg i.r{background:#e9e4d6;border:1.5px dashed #b0a68b}
+.leg i.d{background:#3a3226;border-color:#3a3226}
+.leg i.p{background:rgba(207,169,79,.3)}
+.escolha{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(207,169,79,.13);border:1px solid var(--line);font-size:15px}
+.escolha strong{display:block;font:600 20px var(--display);color:var(--gold);margin-bottom:2px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.menu.ceia{grid-template-columns:1fr}
+.menu.ceia ul{columns:2;column-gap:28px}
+.menu.ceia li{break-inside:avoid}
+.nota{margin-top:12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -324,7 +375,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       <dt>Horário</dt><dd>A partir das 20h <span class="muted">(exemplo)</span></dd>
       <dt>Traje</dt><dd>Branco, com um toque de dourado <span class="muted">(sugestão)</span></dd>
       <dt>Ambiente</dt><dd>Festa no rancho, ao ar livre</dd>
-      <dt>Mesas</dt><dd>Cada mesa acomoda 4 pessoas</dd>
+      <dt>Mesas</dt><dd>Cada mesa acomoda 4 pessoas. <a href="#mesas" style="color:var(--gold)">Escolha a sua no mapa</a></dd>
     </dl>
   </section>
 
@@ -343,10 +394,37 @@ section.local>p,section.rsvp>p.muted{text-align:center}
     </div>
   </section>
 
+  <section class="mesas" id="mesas">
+    <h2>Escolha sua mesa</h2>
+    <p class="muted">São mesas de bar com 4 cadeiras, no pavilhão e no quiosque. Toque nas mesas livres para escolher (pode ser mais de uma) e veja onde ficam o palco do cantor e o som.</p>
+    <div class="tabs" id="area-tabs" aria-label="Escolha a área">
+      <button type="button" data-area="pav" aria-pressed="true">Pavilhão</button>
+      <button type="button" data-area="qui" aria-pressed="false">Quiosque</button>
+    </div>
+    <div class="areas">
+      <div class="areapanel" id="ap-pav">
+        <h3>Pavilhão</h3>
+        <div class="plan" id="plan-pav"></div>
+        <figure class="ilus"><img src="ilus-pavilhao.jpg" alt="Ilustração do pavilhão com mesas de 4 cadeiras e o palco do cantor ao fundo, à esquerda" loading="lazy" width="1075" height="1200"><figcaption>Ilustração feita por IA, só para dar uma ideia do clima. A disposição real das mesas pode variar um pouco.</figcaption></figure>
+      </div>
+      <div class="areapanel" id="ap-qui" hidden>
+        <h3>Quiosque</h3>
+        <div class="plan" id="plan-qui"></div>
+        <figure class="ilus"><img src="ilus-quiosque.jpg" alt="Ilustração do quiosque de telhado colonial com mesas de 4 cadeiras" loading="lazy" width="900" height="1200"><figcaption>Ilustração feita por IA, só para dar uma ideia do clima. A disposição real das mesas pode variar um pouco.</figcaption></figure>
+      </div>
+    </div>
+    <ul class="leg" aria-label="Legenda">
+      <li><i></i>Livre</li><li><i class="s"></i>Escolhida por você</li><li><i class="r"></i>Reservada</li><li><i class="d"></i>Caixas de som</li><li><i class="p"></i>Palco do cantor</li>
+    </ul>
+    <div class="escolha" id="mesa-sel" aria-live="polite"></div>
+    <div class="actions"><a class="btn" id="mesa-wa" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">Reservar no WhatsApp</a></div>
+    <p class="muted nota">A mesa só fica garantida depois do Pix e da confirmação pelo WhatsApp. Valor: R$ 350 por pessoa, comida inclusa.</p>
+  </section>
+
   <section class="prog" id="noite">
     <details>
     <summary>
-      <h2>A noite <span class="tag">exemplo</span></h2>
+      <h2>A noite</h2>
       <span class="sum-hint"><span class="h-closed">Programação e cardápio</span><span class="h-open">Recolher</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </summary>
     <div class="tabs" role="tablist" aria-label="Programação e cardápio">
@@ -354,6 +432,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       <button type="button" role="tab" id="tab-card" aria-selected="false" aria-controls="pn-card" tabindex="-1">Cardápio</button>
     </div>
     <div role="tabpanel" id="pn-prog" aria-labelledby="tab-prog">
+      <p class="muted nota">Horários de exemplo, ainda a confirmar.</p>
       <ol>
         <li><time>20h</time><span>Recepção dos convidados</span><small>Boas-vindas e drinks</small></li>
         <li><time>21h</time><span>Jantar</span><small>Mesas servidas</small></li>
@@ -364,10 +443,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
       </ol>
     </div>
     <div role="tabpanel" id="pn-card" aria-labelledby="tab-card" hidden>
-      <div class="menu">
-        <div><h3>Entradas</h3><ul><li>Pão de alho na brasa</li><li>Mandioca frita com queijo coalho</li><li>Salada de maionese da casa</li></ul></div>
-        <div><h3>Prato principal</h3><ul><li>Churrasco: picanha, costela e linguiça</li><li>Arroz, farofa e vinagrete</li><li>Feijão tropeiro</li></ul></div>
-        <div><h3>Sobremesa</h3><ul><li>Pudim de leite</li><li>Taça de frutas com calda</li><li>Café e doces da meia-noite</li></ul></div>
+      <div class="menu ceia">
+        <div><h3>Ceia</h3><ul><li>Arroz</li><li>Farofinha</li><li>Salpicão</li><li>Salada tropical</li><li>Leitoa</li><li>Peru</li><li>Frutas</li><li>Frios</li></ul></div>
       </div>
       <p class="muted menu-note">Comida inclusa no valor. Bebidas vendidas no local.</p>
     </div>
@@ -543,6 +620,105 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   pixBtn.addEventListener("click", copyPix);
   pixBtn.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); copyPix(); } });
 
+
+  // ---- Mapa de mesas ----
+  // Para marcar uma mesa como vendida/reservada, coloque o número aqui. Ex.: ["P3","Q2"]
+  var RESERVADAS = [];
+  var mesasSel = [];
+  (function(){
+    var NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs, parent){
+      var n = document.createElementNS(NS, tag);
+      for(var k in attrs) n.setAttribute(k, attrs[k]);
+      if(parent) parent.appendChild(n);
+      return n;
+    }
+    function txt(parent, x, y, s, cls){ var t = el("text", {x:x, y:y, "class":cls}, parent); t.textContent = s; return t; }
+    var ordem = [];            // ids na ordem do mapa
+    var nomes = {P:"Pavilhão", Q:"Quiosque"};
+    function mesa(svg, id, cx, cy, s){
+      ordem.push(id);
+      var g = el("g", {"class":"mesa", tabindex:0, role:"button", "data-id":id, transform:"translate("+cx+" "+cy+") scale("+(s||1)+")"}, svg);
+      [[0,-21],[0,21],[-21,0],[21,0]].forEach(function(o){ el("circle", {cx:o[0], cy:o[1], r:4.6}, g); });
+      el("rect", {x:-15, y:-15, width:30, height:30, rx:5}, g);
+      txt(g, 0, 1, id.slice(1));
+      return g;
+    }
+    function som(svg, x, y){
+      var g = el("g", {"class":"som"}, svg);
+      el("rect", {x:x, y:y, width:34, height:52, rx:6}, g);
+      el("circle", {cx:x+17, cy:y+16, r:7}, g);
+      el("circle", {cx:x+17, cy:y+36, r:9}, g);
+      txt(svg, x+17, y+66, "Som", "rot");
+    }
+    // Pavilhão: palco no fundo (em cima), 4 colunas x 5 fileiras
+    var sp = el("svg", {viewBox:"0 0 300 520", role:"group", "aria-label":"Mapa do pavilhão"}, document.getElementById("plan-pav"));
+    el("rect", {x:4, y:4, width:292, height:512, rx:16, "class":"piso"}, sp);
+    el("rect", {x:58, y:16, width:184, height:66, rx:10, "class":"pal"}, sp);
+    txt(sp, 150, 44, "Palco · cantor", "rot g"); txt(sp, 150, 62, "música ao vivo", "rot");
+    som(sp, 12, 20); som(sp, 254, 20);
+    el("rect", {x:112, y:100, width:76, height:56, rx:8, "class":"pista"}, sp);
+    txt(sp, 150, 128, "Pista", "rot");
+    var cxs = [40,96,204,260];
+    for(var r=0;r<5;r++) for(var c=0;c<4;c++) mesa(sp, "P"+(r*4+c+1), cxs[c], 196+r*62);
+    txt(sp, 150, 502, "Entrada", "rot g");
+    // Quiosque: octógono com 8 mesas em volta da pista, entrada embaixo
+    var sq = el("svg", {viewBox:"0 0 360 372", role:"group", "aria-label":"Mapa do quiosque"}, document.getElementById("plan-qui"));
+    var pts = []; for(var i=0;i<8;i++){ var a = (22.5+45*i)*Math.PI/180; pts.push((180+165*Math.cos(a)).toFixed(1)+","+(180+165*Math.sin(a)).toFixed(1)); }
+    el("polygon", {points:pts.join(" "), "class":"piso"}, sq);
+    el("circle", {cx:180, cy:180, r:50, "class":"pista"}, sq);
+    txt(sq, 180, 184, "Pista", "rot");
+    for(var j=0;j<8;j++){ var b = (-67.5+45*j)*Math.PI/180; mesa(sq, "Q"+(j+1), 180+112*Math.cos(b), 180+112*Math.sin(b), 1.3); }
+    txt(sq, 180, 358, "Entrada · arco de flores", "rot g");
+
+    var sel = document.getElementById("mesa-sel"), wa2 = document.getElementById("mesa-wa");
+    function lista(){ return ordem.filter(function(id){ return mesasSel.indexOf(id) > -1; }); }
+    function rotulo(id){ return nomes[id.charAt(0)] + " " + id.slice(1); }
+    function refresh(){
+      mesasSel = lista();
+      document.querySelectorAll(".mesa").forEach(function(g){
+        var id = g.getAttribute("data-id"), res = RESERVADAS.indexOf(id) > -1, on = mesasSel.indexOf(id) > -1;
+        g.classList.toggle("res", res); g.classList.toggle("sel", on);
+        g.setAttribute("aria-pressed", on ? "true" : "false");
+        if(res) g.setAttribute("aria-disabled", "true"); else g.removeAttribute("aria-disabled");
+        g.setAttribute("aria-label", "Mesa " + rotulo(id) + ", 4 lugares, " + (res ? "reservada" : on ? "escolhida" : "livre"));
+      });
+      var n = mesasSel.length;
+      if(!n){
+        sel.innerHTML = "<strong>Nenhuma mesa escolhida</strong>Toque numa mesa livre do mapa.";
+        wa2.setAttribute("aria-disabled","true"); wa2.setAttribute("href","#");
+      } else {
+        sel.innerHTML = "<strong>" + (n===1 ? "Mesa escolhida" : n + " mesas escolhidas") + "</strong>" + mesasSel.map(rotulo).join(", ") + " · " + (n*4) + " lugares";
+        var t = "Olá! Quero reservar " + (n===1 ? "a mesa" : "as mesas") + " " + mesasSel.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (n*4) + " lugares).";
+        wa2.removeAttribute("aria-disabled"); wa2.setAttribute("href", "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t));
+      }
+      if(typeof updWa === "function" && typeof nome !== "undefined") updWa();
+    }
+    function toggle(g){
+      var id = g.getAttribute("data-id");
+      if(RESERVADAS.indexOf(id) > -1) return;
+      var k = mesasSel.indexOf(id);
+      if(k > -1) mesasSel.splice(k,1); else mesasSel.push(id);
+      refresh();
+    }
+    document.querySelectorAll(".mesa").forEach(function(g){
+      g.addEventListener("click", function(){ toggle(g); });
+      g.addEventListener("keydown", function(e){ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); toggle(g); } });
+    });
+    var bt = document.querySelectorAll("#area-tabs button");
+    bt.forEach(function(b){
+      b.addEventListener("click", function(){
+        bt.forEach(function(x){
+          var on = x === b; x.setAttribute("aria-pressed", on ? "true" : "false");
+          document.getElementById("ap-" + x.dataset.area).hidden = !on;
+        });
+      });
+    });
+    if(location.hash === "#mesas") document.getElementById("mesas").scrollIntoView();
+    window.__refreshMesas = refresh;
+    refresh();
+  })();
+
   // ---- Confirmação por WhatsApp ----
   var qty = {ad:1, cr:0};
   var nome = document.getElementById("nome"), wa = document.getElementById("wa");
@@ -552,7 +728,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
     document.getElementById("cr-v").textContent = qty.cr;
     var who = nome.value.trim() || "um convidado";
     var txt = "Olá! Aqui é " + who + ". Confirmo presença no Réveillon do Rancho Fortaleza: " +
-      plural(qty.ad,"adulto","adultos") + (qty.cr ? " e " + plural(qty.cr,"criança","crianças") : "") + ".";
+      plural(qty.ad,"adulto","adultos") + (qty.cr ? " e " + plural(qty.cr,"criança","crianças") : "") + "." +
+      (mesasSel.length ? " Mesa" + (mesasSel.length>1?"s":"") + " escolhida" + (mesasSel.length>1?"s":"") + ": " + mesasSel.map(function(id){ return (id.charAt(0)==="P"?"Pavilhão ":"Quiosque ") + id.slice(1); }).join(", ") + "." : "");
     wa.href = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(txt);
   }
   document.querySelectorAll(".stepper button").forEach(function(b){
