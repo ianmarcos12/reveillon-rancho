@@ -700,7 +700,11 @@ body.trava{overflow:hidden}
       var ini = r===0 ? 243 : 45;
       for(var x=ini; x<=520; x+=66) mesa(sp, "P"+(++n), x, 58+r*70);
     }
-    txt(sp, 596, 160, "Entrada", "rot g");
+    // Entrada: portas de vidro na mesma parede do som (parede de cima), mais à frente
+    el("rect", {x:172, y:1, width:64, height:7, rx:2, fill:"#fffdf6", stroke:"#a07a2c", "stroke-width":1.6}, sp);
+    [172,193.3,214.7,236].forEach(function(x){ el("line", {x1:x, y1:2, x2:x, y2:7, stroke:"#a07a2c", "stroke-width":1.2}, sp); });
+    txt(sp, 204, 28, "Entrada", "rot g");
+    el("path", {d:"M204 34 v10 m-4 -4 l4 4 l4 -4", fill:"none", stroke:"#a07a2c", "stroke-width":1.6, "stroke-linecap":"round", "stroke-linejoin":"round"}, sp);
     // Quiosque: octógono com 8 mesas em volta e 1 no centro, entrada embaixo
     var sq = el("svg", {viewBox:"0 0 360 372", role:"group", "aria-label":"Mapa do quiosque"}, document.getElementById("plan-qui"));
     var pts = []; for(var i=0;i<8;i++){ var a = (22.5+45*i)*Math.PI/180; pts.push((180+165*Math.cos(a)).toFixed(1)+","+(180+165*Math.sin(a)).toFixed(1)); }
