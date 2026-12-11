@@ -807,7 +807,20 @@ body.trava{overflow:hidden}
       }catch(e){}
     }
   }
+  // iPhone: o botão de silencioso muda o Web Audio. "playback" + um áudio mudo em loop fazem o som tocar mesmo assim.
+  var SIL = null;
+  function modoMidia(){
+    try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  }
+  function audioMudo(){
+    if(SIL) return;
+    try{
+      SIL = new Audio("sounds/silencio.wav"); SIL.loop = true; SIL.setAttribute("playsinline","");
+      var p = SIL.play(); if(p && p.catch) p.catch(function(){ SIL = null; });
+    }catch(e){ SIL = null; }
+  }
   function ensureAudio(){
+    modoMidia();
     try{
       if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
       if(AC && AC.state!=="running"){ var r = AC.resume(); if(r && r.catch) r.catch(function(){}); }
@@ -958,7 +971,7 @@ body.trava{overflow:hidden}
       try{ var b = AC.createBuffer(1,1,22050), n = AC.createBufferSource(); n.buffer = b; n.connect(AC.destination); n.start(0); }catch(e){}
     }
     function tentar(){
-      ensureAudio(); silencio();
+      audioMudo(); ensureAudio(); silencio();
       setTimeout(function(){
         if(!rodando()) return;                       // não liberou: mantém os ouvintes e tenta no próximo toque
         evs.forEach(function(t){ removeEventListener(t, tentar, true); });
@@ -976,8 +989,8 @@ body.trava{overflow:hidden}
     evs.forEach(function(t){ addEventListener(t, tentar, true); });
     document.addEventListener("visibilitychange", function(){
       if(!AC) return;
-      if(document.hidden){ try{ AC.suspend(); }catch(e){} }
-      else { ensureAudio(); }
+      if(document.hidden){ try{ AC.suspend(); if(SIL) SIL.pause(); }catch(e){} }
+      else { ensureAudio(); if(SIL){ var q = SIL.play(); if(q && q.catch) q.catch(function(){}); } }
     });
   })();
 
