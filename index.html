@@ -154,7 +154,7 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .prog ol li.virada span{font-weight:600}
 .tabs{display:flex;gap:6px;margin-top:16px;padding:4px;background:rgba(207,169,79,.16);border-radius:999px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;font:600 14px var(--body);letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
-.tabs button[aria-selected="true"]{background:var(--gold);color:var(--on-gold);box-shadow:0 2px 8px rgba(160,122,44,.3)}
+.tabs button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--gold);color:var(--on-gold);box-shadow:0 2px 8px rgba(160,122,44,.3)}
 .menu{display:grid;gap:18px;margin-top:20px}
 .menu h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:600 23px var(--display);color:var(--gold)}
 .menu h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-2),transparent)}
@@ -244,7 +244,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   .mdlg .areapanel{display:block!important;margin-top:0}
   .mdlg .plan svg{max-height:640px}
   #plan-pav svg{min-width:0}
-  .menu.ceia ul{columns:4}
+  .menu.ceia{grid-template-columns:repeat(3,1fr);gap:20px}
   .tabs{max-width:420px;margin-left:auto;margin-right:auto}
   .menu{grid-template-columns:repeat(3,1fr);gap:34px;margin-top:28px}
   .prog ol{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:30px}
@@ -318,9 +318,14 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .escolha{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(207,169,79,.13);border:1px solid var(--line);font-size:15px}
 .escolha strong{display:block;font:600 20px var(--display);color:var(--gold);margin-bottom:2px}
 .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-.menu.ceia{grid-template-columns:1fr}
-.menu.ceia ul{columns:2;column-gap:28px}
-.menu.ceia li{break-inside:avoid}
+.menu.ceia{grid-template-columns:1fr;gap:14px;margin-top:18px}
+.menu.ceia>div{padding:16px 18px 10px;border:1px solid var(--line);border-radius:14px;background:#fffdf6}
+.menu.ceia h3{justify-content:center;font-size:24px;margin-bottom:8px}
+.menu.ceia h3::after{display:none}
+.menu.ceia ul{columns:auto}
+.menu.ceia li{display:flex;align-items:center;gap:12px;padding:10px 2px;font:500 19px var(--display);color:var(--ink)}
+.menu.ceia li::before{content:"";flex:none;width:8px;height:8px;background:var(--gold-2);transform:rotate(45deg)}
+.menu-tit{text-align:center;font:400 34px/1.1 var(--script);color:var(--gold);margin:18px 0 0}
 .nota{margin-top:12px;font-size:13px}
 
 .mdlg{position:fixed;inset:0;z-index:60;background:#faf6ec;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -329,6 +334,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .mdlg .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mdlg .top h2{margin:0;font-size:40px;line-height:1.1}
 .mdlg .top h2::after{display:none}
+.mdlg .tabs button{font-size:16px;min-height:50px}
+.mdlg .tabs button[aria-pressed="true"]::before{content:"✓ "}
 .mdlg .x{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font:400 28px/1 var(--body);cursor:pointer;flex:none}
 .mdlg .bar{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fffdf6;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(160,122,44,.12)}
 .mdlg .bar span{font-size:14px;line-height:1.25}
@@ -343,6 +350,10 @@ body.trava{overflow:hidden}
 #plan-pav svg{min-width:600px}
 .dica-plano{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 @media (min-width:700px){#plan-pav svg{min-width:0}.dica-plano{display:none}}
+.somb-btn{position:fixed;z-index:50;left:50%;bottom:16px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);font:600 14px var(--body);letter-spacing:.04em;box-shadow:0 6px 20px rgba(160,122,44,.35);cursor:pointer;animation:pulsa 2s ease-in-out infinite}
+.somb-btn[hidden]{display:none}
+@keyframes pulsa{50%{transform:translateX(-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.somb-btn{animation:none}}
 </style>
 </head>
 <body>
@@ -447,8 +458,11 @@ body.trava{overflow:hidden}
       </ol>
     </div>
     <div role="tabpanel" id="pn-card" aria-labelledby="tab-card" hidden>
+      <p class="menu-tit">Ceia de Réveillon</p>
       <div class="menu ceia">
-        <div><h3>Ceia</h3><ul><li>Arroz</li><li>Farofinha</li><li>Salpicão</li><li>Salada tropical</li><li>Leitoa</li><li>Peru</li><li>Frutas</li><li>Frios</li></ul></div>
+        <div><h3>Carnes</h3><ul><li>Leitoa</li><li>Peru</li></ul></div>
+        <div><h3>Acompanhamentos</h3><ul><li>Arroz</li><li>Farofinha</li><li>Salpicão</li><li>Salada tropical</li></ul></div>
+        <div><h3>Frios e frutas</h3><ul><li>Frios</li><li>Frutas</li></ul></div>
       </div>
       <p class="muted menu-note">Comida inclusa no valor. Bebidas vendidas no local.</p>
     </div>
@@ -509,6 +523,7 @@ body.trava{overflow:hidden}
   </div>
   <div class="bar"><span id="mm-sel" aria-live="polite"></span><button type="button" class="btn" id="mm-ok">Concluir</button></div>
 </div>
+<button type="button" class="somb-btn" id="som-btn" hidden>🔊 Toque para ligar o som</button>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <button type="button" class="x" id="lb-x" aria-label="Fechar">×</button>
   <button type="button" class="p" id="lb-p" aria-label="Foto anterior">‹</button>
@@ -967,6 +982,9 @@ body.trava{overflow:hidden}
   (function(){
     if(still) return;
     var evs = ["touchend","click","keydown","mouseup"], salvou = false;
+    var sbtn = document.getElementById("som-btn");
+    setTimeout(function(){ if(!rodando()) sbtn.hidden = false; }, 900);
+    setInterval(function(){ if(rodando()) sbtn.hidden = true; }, 400);
     function silencio(){      // truque do iOS: toca um instante de silêncio dentro do gesto
       try{ var b = AC.createBuffer(1,1,22050), n = AC.createBufferSource(); n.buffer = b; n.connect(AC.destination); n.start(0); }catch(e){}
     }
