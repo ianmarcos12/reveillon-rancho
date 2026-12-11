@@ -440,10 +440,10 @@ body.trava{overflow:hidden}
       <ol>
         <li><time>20h</time><span>Recepção dos convidados</span><small>Boas-vindas e drinks</small></li>
         <li><time>21h</time><span>Jantar</span><small>Mesas servidas</small></li>
-        <li><time>22h30</time><span>Música ao vivo</span><small>Show e pista</small></li>
+        <li><time>22h30</time><span>Música ao vivo</span><small>Show ao vivo</small></li>
         <li><time>23h50</time><span>Contagem regressiva</span><small>Todos juntos</small></li>
         <li class="virada"><time>00h</time><span>Queima de fogos e brinde</span><small>Feliz 2027!</small></li>
-        <li><time>00h30</time><span>Festa até amanhecer</span><small>Pista aberta</small></li>
+        <li><time>00h30</time><span>Festa até amanhecer</span><small>Música e animação</small></li>
       </ol>
     </div>
     <div role="tabpanel" id="pn-card" aria-labelledby="tab-card" hidden>
@@ -681,23 +681,23 @@ body.trava{overflow:hidden}
       el("circle", {cx:x+17, cy:y+36, r:9}, g);
       txt(svg, x+17, y+66, "Som", "rot");
     }
-    // Pavilhão (retângulo deitado): som no canto superior esquerdo, pista na frente, 4 fileiras x 5 mesas
+    // Pavilhão (retângulo deitado): som no canto superior esquerdo, 4 fileiras de mesas, sem pista
     var sp = el("svg", {viewBox:"0 0 640 320", role:"group", "aria-label":"Mapa do pavilhão"}, document.getElementById("plan-pav"));
     el("rect", {x:4, y:4, width:632, height:312, rx:14, "class":"piso"}, sp);
     el("rect", {x:12, y:12, width:150, height:84, rx:6, "class":"somb"}, sp);
     txt(sp, 87, 48, "Som", "rot w"); txt(sp, 87, 66, "e cantor", "rot w");
-    el("rect", {x:12, y:108, width:200, height:196, rx:8, "class":"pista"}, sp);
-    txt(sp, 112, 210, "Pista", "rot");
-    var cxs = [262,330,398,466,534];
-    for(var r=0;r<4;r++) for(var c=0;c<5;c++) mesa(sp, "P"+(r*5+c+1), cxs[c], 55+r*66);
-    txt(sp, 600, 160, "Entrada", "rot g");
-    // Quiosque: octógono com 8 mesas em volta da pista, entrada embaixo
+    var n = 0;
+    for(var r=0;r<4;r++){
+      var ini = r===0 ? 243 : 45;
+      for(var x=ini; x<=520; x+=66) mesa(sp, "P"+(++n), x, 58+r*70);
+    }
+    txt(sp, 596, 160, "Entrada", "rot g");
+    // Quiosque: octógono com 8 mesas em volta e 1 no centro, entrada embaixo
     var sq = el("svg", {viewBox:"0 0 360 372", role:"group", "aria-label":"Mapa do quiosque"}, document.getElementById("plan-qui"));
     var pts = []; for(var i=0;i<8;i++){ var a = (22.5+45*i)*Math.PI/180; pts.push((180+165*Math.cos(a)).toFixed(1)+","+(180+165*Math.sin(a)).toFixed(1)); }
     el("polygon", {points:pts.join(" "), "class":"piso"}, sq);
-    el("circle", {cx:180, cy:180, r:50, "class":"pista"}, sq);
-    txt(sq, 180, 184, "Pista", "rot");
-    for(var j=0;j<8;j++){ var b = (-67.5+45*j)*Math.PI/180; mesa(sq, "Q"+(j+1), 180+112*Math.cos(b), 180+112*Math.sin(b), 1.3); }
+    for(var j=0;j<8;j++){ var b = (-67.5+45*j)*Math.PI/180; mesa(sq, "Q"+(j+1), 180+112*Math.cos(b), 180+112*Math.sin(b), 1.3);
+    mesa(sq, "Q9", 180, 180, 1.3); }
     txt(sq, 180, 358, "Entrada · arco de flores", "rot g");
 
     var sel = document.getElementById("mesa-sel"), wa2 = document.getElementById("mesa-wa");
