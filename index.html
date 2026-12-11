@@ -239,10 +239,10 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   section.val{grid-area:val}
   .prog{grid-area:prog}
   section.mesas{grid-area:mesas}
-  .mesas .tabs{display:none}
-  .mesas .areas{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;margin-top:24px}
-  .mesas .areapanel{display:block!important;margin-top:0}
-  .mesas .plan svg{max-height:640px}
+  .mdlg .tabs{display:none}
+  .mdlg .areas{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;margin-top:24px}
+  .mdlg .areapanel{display:block!important;margin-top:0}
+  .mdlg .plan svg{max-height:640px}
   .menu.ceia ul{columns:4}
   .tabs{max-width:420px;margin-left:auto;margin-right:auto}
   .menu{grid-template-columns:repeat(3,1fr);gap:34px;margin-top:28px}
@@ -278,8 +278,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 }
 
 /* Mapa de mesas */
-.mesas .areas{margin-top:16px}
-.mesas .tabs{margin-top:16px}
+.mdlg .areas{margin-top:16px}
+.mdlg .tabs{margin-top:16px}
 .areapanel{margin-top:14px}
 .areapanel h3{margin:0 0 8px;font:600 22px var(--display);color:var(--gold)}
 .plan svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fffdf6}
@@ -321,6 +321,20 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .menu.ceia ul{columns:2;column-gap:28px}
 .menu.ceia li{break-inside:avoid}
 .nota{margin-top:12px;font-size:13px}
+
+.mdlg{position:fixed;inset:0;z-index:60;background:#faf6ec;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mdlg[hidden]{display:none}
+.mdlg .in{max-width:1100px;margin:0 auto;padding:16px 18px 110px}
+.mdlg .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mdlg .top h2{margin:0;font-size:40px;line-height:1.1}
+.mdlg .top h2::after{display:none}
+.mdlg .x{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font:400 28px/1 var(--body);cursor:pointer;flex:none}
+.mdlg .bar{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fffdf6;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(160,122,44,.12)}
+.mdlg .bar span{font-size:14px;line-height:1.25}
+.mdlg .bar b{display:block;font:600 18px var(--display);color:var(--gold)}
+.mesas .abrir{margin-top:16px}
+body.trava{overflow:hidden}
+@media (min-width:1000px){.mdlg .in{padding:28px 40px 120px}.mdlg .top h2{font-size:48px}}
 </style>
 </head>
 <body>
@@ -396,26 +410,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 
   <section class="mesas" id="mesas">
     <h2>Escolha sua mesa</h2>
-    <p class="muted">São mesas de bar com 4 cadeiras, no pavilhão e no quiosque. Toque nas mesas livres para escolher (pode ser mais de uma) e veja onde ficam o palco do cantor e o som.</p>
-    <div class="tabs" id="area-tabs" aria-label="Escolha a área">
-      <button type="button" data-area="pav" aria-pressed="true">Pavilhão</button>
-      <button type="button" data-area="qui" aria-pressed="false">Quiosque</button>
-    </div>
-    <div class="areas">
-      <div class="areapanel" id="ap-pav">
-        <h3>Pavilhão</h3>
-        <div class="plan" id="plan-pav"></div>
-        <figure class="ilus"><img src="ilus-pavilhao.jpg" alt="Ilustração do pavilhão com mesas de 4 cadeiras e o palco do cantor ao fundo, à esquerda" loading="lazy" width="1075" height="1200"><figcaption>Ilustração feita por IA, só para dar uma ideia do clima. A disposição real das mesas pode variar um pouco.</figcaption></figure>
-      </div>
-      <div class="areapanel" id="ap-qui" hidden>
-        <h3>Quiosque</h3>
-        <div class="plan" id="plan-qui"></div>
-        <figure class="ilus"><img src="ilus-quiosque.jpg" alt="Ilustração do quiosque de telhado colonial com mesas de 4 cadeiras" loading="lazy" width="900" height="1200"><figcaption>Ilustração feita por IA, só para dar uma ideia do clima. A disposição real das mesas pode variar um pouco.</figcaption></figure>
-      </div>
-    </div>
-    <ul class="leg" aria-label="Legenda">
-      <li><i></i>Livre</li><li><i class="s"></i>Escolhida por você</li><li><i class="r"></i>Reservada</li><li><i class="d"></i>Caixas de som</li><li><i class="p"></i>Palco do cantor</li>
-    </ul>
+    <p class="muted">Mesas de bar com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
+    <button type="button" class="btn abrir" id="abrir-mapa" aria-haspopup="dialog">Escolher minha mesa no mapa</button>
     <div class="escolha" id="mesa-sel" aria-live="polite"></div>
     <div class="actions"><a class="btn" id="mesa-wa" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">Reservar no WhatsApp</a></div>
     <p class="muted nota">A mesa só fica garantida depois do Pix e da confirmação pelo WhatsApp. Valor: R$ 350 por pessoa, comida inclusa.</p>
@@ -479,6 +475,32 @@ section.local>p,section.rsvp>p.muted{text-align:center}
   </footer>
 </main>
 
+<div class="mdlg" id="mesas-modal" role="dialog" aria-modal="true" aria-labelledby="mm-t" hidden>
+  <div class="in">
+    <div class="top"><h2 id="mm-t">Escolha sua mesa</h2><button type="button" class="x" id="mm-x" aria-label="Fechar o mapa">×</button></div>
+    <p class="muted">Toque numa mesa livre para escolher. Pode ser mais de uma. Os retângulos pretos são as caixas de som, no canto do palco.</p>
+    <div class="tabs" id="area-tabs" aria-label="Escolha a área">
+      <button type="button" data-area="pav" aria-pressed="true">Pavilhão</button>
+      <button type="button" data-area="qui" aria-pressed="false">Quiosque</button>
+    </div>
+    <div class="areas">
+      <div class="areapanel" id="ap-pav">
+        <h3>Pavilhão</h3>
+        <div class="plan" id="plan-pav"></div>
+        <figure class="ilus"><img src="ilus-pavilhao.jpg" alt="Ilustração do pavilhão com mesas de 4 cadeiras e o palco do cantor ao fundo, à esquerda" loading="lazy" width="1075" height="1200"><figcaption>Ilustração feita por IA, só para dar uma ideia do clima. A disposição real das mesas pode variar um pouco.</figcaption></figure>
+      </div>
+      <div class="areapanel" id="ap-qui" hidden>
+        <h3>Quiosque</h3>
+        <div class="plan" id="plan-qui"></div>
+        <figure class="ilus"><img src="ilus-quiosque.jpg" alt="Ilustração do quiosque de telhado colonial com mesas de 4 cadeiras" loading="lazy" width="900" height="1200"><figcaption>Ilustração feita por IA, só para dar uma ideia do clima. A disposição real das mesas pode variar um pouco.</figcaption></figure>
+      </div>
+    </div>
+    <ul class="leg" aria-label="Legenda">
+      <li><i></i>Livre</li><li><i class="s"></i>Escolhida por você</li><li><i class="r"></i>Reservada</li><li><i class="d"></i>Caixas de som</li><li><i class="p"></i>Palco do cantor</li>
+    </ul>
+  </div>
+  <div class="bar"><span id="mm-sel" aria-live="polite"></span><button type="button" class="btn" id="mm-ok">Concluir</button></div>
+</div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <button type="button" class="x" id="lb-x" aria-label="Fechar">×</button>
   <button type="button" class="p" id="lb-p" aria-label="Foto anterior">‹</button>
@@ -654,11 +676,12 @@ section.local>p,section.rsvp>p.muted{text-align:center}
     // Pavilhão: palco no fundo (em cima), 4 colunas x 5 fileiras
     var sp = el("svg", {viewBox:"0 0 300 520", role:"group", "aria-label":"Mapa do pavilhão"}, document.getElementById("plan-pav"));
     el("rect", {x:4, y:4, width:292, height:512, rx:16, "class":"piso"}, sp);
-    el("rect", {x:58, y:16, width:184, height:66, rx:10, "class":"pal"}, sp);
-    txt(sp, 150, 44, "Palco · cantor", "rot g"); txt(sp, 150, 62, "música ao vivo", "rot");
-    som(sp, 12, 20); som(sp, 254, 20);
-    el("rect", {x:112, y:100, width:76, height:56, rx:8, "class":"pista"}, sp);
-    txt(sp, 150, 128, "Pista", "rot");
+    som(sp, 12, 16);
+    el("rect", {x:52, y:16, width:144, height:52, rx:10, "class":"pal"}, sp);
+    txt(sp, 124, 38, "Palco · cantor", "rot g"); txt(sp, 124, 54, "música ao vivo", "rot");
+    som(sp, 202, 16);
+    el("rect", {x:12, y:98, width:176, height:58, rx:8, "class":"pista"}, sp);
+    txt(sp, 100, 130, "Pista", "rot");
     var cxs = [40,96,204,260];
     for(var r=0;r<5;r++) for(var c=0;c<4;c++) mesa(sp, "P"+(r*4+c+1), cxs[c], 196+r*62);
     txt(sp, 150, 502, "Entrada", "rot g");
@@ -684,6 +707,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
         g.setAttribute("aria-label", "Mesa " + rotulo(id) + ", 4 lugares, " + (res ? "reservada" : on ? "escolhida" : "livre"));
       });
       var n = mesasSel.length;
+      mmSel.innerHTML = n ? "<b>" + (n===1 ? "1 mesa" : n + " mesas") + "</b>" + (n*4) + " lugares" : "Nenhuma mesa escolhida";
       if(!n){
         sel.innerHTML = "<strong>Nenhuma mesa escolhida</strong>Toque numa mesa livre do mapa.";
         wa2.setAttribute("aria-disabled","true"); wa2.setAttribute("href","#");
@@ -714,6 +738,13 @@ section.local>p,section.rsvp>p.muted{text-align:center}
         });
       });
     });
+    var modal = document.getElementById("mesas-modal"), abrir = document.getElementById("abrir-mapa"), mmSel = document.getElementById("mm-sel");
+    function abre(){ modal.hidden = false; document.body.classList.add("trava"); modal.scrollTop = 0; document.getElementById("mm-x").focus(); }
+    function fecha(){ modal.hidden = true; document.body.classList.remove("trava"); abrir.focus(); if(mesasSel.length) sel.scrollIntoView({block:"center"}); }
+    abrir.addEventListener("click", abre);
+    document.getElementById("mm-x").addEventListener("click", fecha);
+    document.getElementById("mm-ok").addEventListener("click", fecha);
+    addEventListener("keydown", function(e){ if(e.key==="Escape" && !modal.hidden) fecha(); });
     if(location.hash === "#mesas") document.getElementById("mesas").scrollIntoView();
     window.__refreshMesas = refresh;
     refresh();
