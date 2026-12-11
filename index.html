@@ -350,10 +350,6 @@ body.trava{overflow:hidden}
 #plan-pav svg{min-width:600px}
 .dica-plano{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 @media (min-width:700px){#plan-pav svg{min-width:0}.dica-plano{display:none}}
-.somb-btn{position:fixed;z-index:50;left:50%;bottom:16px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);font:600 14px var(--body);letter-spacing:.04em;box-shadow:0 6px 20px rgba(160,122,44,.35);cursor:pointer;animation:pulsa 2s ease-in-out infinite}
-.somb-btn[hidden]{display:none}
-@keyframes pulsa{50%{transform:translateX(-50%) scale(1.05)}}
-@media (prefers-reduced-motion:reduce){.somb-btn{animation:none}}
 </style>
 </head>
 <body>
@@ -523,7 +519,6 @@ body.trava{overflow:hidden}
   </div>
   <div class="bar"><span id="mm-sel" aria-live="polite"></span><button type="button" class="btn" id="mm-ok">Concluir</button></div>
 </div>
-<button type="button" class="somb-btn" id="som-btn" hidden>🔊 Toque para ligar o som</button>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <button type="button" class="x" id="lb-x" aria-label="Fechar">×</button>
   <button type="button" class="p" id="lb-p" aria-label="Foto anterior">‹</button>
@@ -982,9 +977,6 @@ body.trava{overflow:hidden}
   (function(){
     if(still) return;
     var evs = ["touchend","click","keydown","mouseup"], salvou = false;
-    var sbtn = document.getElementById("som-btn");
-    setTimeout(function(){ if(!rodando()) sbtn.hidden = false; }, 900);
-    setInterval(function(){ if(rodando()) sbtn.hidden = true; }, 400);
     function silencio(){      // truque do iOS: toca um instante de silêncio dentro do gesto
       try{ var b = AC.createBuffer(1,1,22050), n = AC.createBufferSource(); n.buffer = b; n.connect(AC.destination); n.start(0); }catch(e){}
     }
