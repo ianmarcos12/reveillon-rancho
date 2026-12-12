@@ -896,7 +896,7 @@ body.trava{overflow:hidden}
     sparks.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:o.dec,c:col,g:o.g,d:o.d,tw:o.tw});
   }
   function burst(x,y,loud){
-    if(loud || rodando()) boom();
+    if(loud) boom();
     var col = pick(), col2 = pick(), t = Math.random(), i, n, a;
     flashes.push({x:x,y:y,r:rnd(90,150),life:1});
     if(t<.3){                         // peônia: esfera cheia
@@ -922,7 +922,6 @@ body.trava{overflow:hidden}
     if(t>nextFinale){ finale(); nextFinale = t + 24000; }
     rockets = rockets.filter(function(r){
       if(r.wait>0){ r.wait -= dt*16.7; return true; }
-      if(!r.w){ r.w = 1; if(rodando()) whistle(); }
       r.py = r.y; r.y += r.v*dt;
       add(r.x+rnd(-1,1), r.y+6, rnd(.8,2.3), rnd(.1,.6), r.c, {dec:.045,g:.02,d:.95,tw:1});
       if(r.y <= r.ty){ burst(r.x,r.y,r.loud); return false; }
