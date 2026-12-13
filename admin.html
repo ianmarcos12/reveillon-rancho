@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://dbmiekmtcelowppadkvn.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Painel de mesas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,Segoe UI,Arial,sans-serif;background:#faf6ea;color:#2f2616;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:22px 0 8px;color:#6e521b}
+.top{max-width:720px;margin:0 auto}
+.muted{color:#7d745b;font-size:14px}
+input{font:inherit;padding:10px 12px;border:1px solid #c8b97f;border-radius:8px;width:100%;max-width:300px}
+button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #a07a2c;background:#fffefa;color:#4a3a16;cursor:pointer}
+button.pri{background:#a07a2c;color:#fff}
+.resumo{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.resumo span{background:#fff;border:1px solid #e1d6b0;border-radius:999px;padding:4px 12px;font-size:14px}
+.linha{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #e8dfc0;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.linha b{font-size:17px}
+.st{font-size:13px;color:#7d745b}
+.linha.reservada{background:#fff6dc;border-color:#e0b64a}
+.linha.paga{background:#e3f2dc;border-color:#6aa65a}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btns button.on{background:#4a3a16;color:#fff}
+#msg{color:#8a3b1e;min-height:20px}
+@media(max-width:520px){.linha{grid-template-columns:1fr}.btns{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Painel de mesas · Réveillon</h1>
+  <p class="muted">Quando alguém toca em "Reservar no WhatsApp", a mesa aparece aqui como <b>Reservada</b>. Depois do Pix, toque em <b>Paga</b>. Para liberar a mesa, toque em <b>Livre</b>.</p>
+  <div id="login">
+    <input id="senha" type="password" placeholder="Senha do painel" autocomplete="current-password">
+    <button class="pri" id="entrar">Entrar</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="painel" hidden>
+    <div class="resumo" id="resumo"></div>
+    <button id="atualizar">Atualizar agora</button> <button id="sair">Sair</button>
+    <h2>Pavilhão</h2><div id="lp"></div>
+    <h2>Quiosque</h2><div id="lq"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var SB = "https://dbmiekmtcelowppadkvn.supabase.co/rest/v1/rpc/", K = "sb_publishable_885hftnlNobq-eJtm8wG1g_5HVCnqTJ";
+  var senha = sessionStorage.getItem("ps") || "", timer = null;
+  var $ = function(i){ return document.getElementById(i); };
+  function rpc(fn, body){
+    return fetch(SB+fn, {method:"POST", headers:{"apikey":K,"Content-Type":"application/json"}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.message || "erro"); return j; }); });
+  }
+  var ids = []; for(var i=1;i<=29;i++) ids.push("P"+i); for(var j=1;j<=9;j++) ids.push("Q"+j);
+  function hora(t){ try{ return new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+  function carrega(){
+    if(!senha) return;
+    rpc("admin_listar", {p_senha: senha}).then(function(rows){
+      $("login").hidden = true; $("painel").hidden = false; $("msg").textContent = "";
+      var m = {}; rows.forEach(function(r){ m[r.id] = r; });
+      var nr = rows.filter(function(r){ return r.status==="reservada"; }).length, np = rows.length - nr;
+      $("resumo").innerHTML = "<span>Reservadas: <b>"+nr+"</b></span><span>Pagas: <b>"+np+"</b></span><span>Livres: <b>"+(ids.length-rows.length)+"</b></span>";
+      ["P","Q"].forEach(function(t){
+        var box = $(t==="P" ? "lp" : "lq"); box.innerHTML = "";
+        ids.filter(function(id){ return id.charAt(0)===t; }).forEach(function(id){
+          var r = m[id], st = r ? r.status : "livre";
+          var d = document.createElement("div"); d.className = "linha " + st;
+          var info = st==="livre" ? "Livre" : (st==="paga" ? "Paga" : "Reservada") + (r.nome ? " · " + r.nome : "") + " · " + hora(r.criado_em);
+          d.innerHTML = "<b>"+id+"</b><span class='st'></span><div class='btns'></div>";
+          d.querySelector(".st").textContent = info;
+          [["reservada","Reservada"],["paga","Paga"],["livre","Livre"]].forEach(function(o){
+            var b = document.createElement("button"); b.textContent = o[1]; if(st===o[0]) b.className = "on";
+            b.addEventListener("click", function(){
+              rpc("admin_definir", {p_senha: senha, p_mesa: id, p_status: o[0]}).then(carrega).catch(function(e){ $("msg").textContent = e.message; });
+            });
+            d.querySelector(".btns").appendChild(b);
+          });
+          box.appendChild(d);
+        });
+      });
+    }).catch(function(e){
+      $("msg").textContent = /senha/.test(e.message) ? "Senha incorreta." : "Erro: " + e.message;
+      if(/senha/.test(e.message)){ senha = ""; sessionStorage.removeItem("ps"); $("login").hidden = false; $("painel").hidden = true; }
+    });
+  }
+  $("entrar").addEventListener("click", function(){ senha = $("senha").value; sessionStorage.setItem("ps", senha); carrega(); });
+  $("senha").addEventListener("keydown", function(e){ if(e.key==="Enter") $("entrar").click(); });
+  $("atualizar").addEventListener("click", carrega);
+  $("sair").addEventListener("click", function(){ sessionStorage.removeItem("ps"); location.reload(); });
+  if(senha) carrega();
+  timer = setInterval(carrega, 20000);
+})();
+</script>
+</body>
+</html>
