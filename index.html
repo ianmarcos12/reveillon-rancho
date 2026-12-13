@@ -170,11 +170,9 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .sum-tease{margin:6px auto 0;max-width:30ch;font-size:15px;color:var(--muted)}
 .sum-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:13px 24px;border-radius:999px;background:var(--gold);color:#fffdf6;font:600 15px var(--body);letter-spacing:.02em;box-shadow:0 6px 18px rgba(160,122,44,.32);animation:sumpulse 2.6s ease-out infinite}
 .sum-btn svg{width:18px;height:18px;transition:transform .3s}
-.sum-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.sum-chips i{font-style:normal;font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fffefa;color:#6e521b}
 .prog summary:hover .sum-btn{filter:brightness(1.06)}
 .prog details[open] .sum-btn{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none;animation:none;padding:10px 22px}
-.prog details[open] .sum-chips,.prog details[open] .sum-tease{display:none}
+.prog details[open] .sum-tease{display:none}
 .prog details[open] .sum-btn svg{transform:rotate(180deg)}
 @keyframes sumpulse{0%{box-shadow:0 6px 18px rgba(160,122,44,.32),0 0 0 0 rgba(207,169,79,.55)}70%,100%{box-shadow:0 6px 18px rgba(160,122,44,.32),0 0 0 16px rgba(207,169,79,0)}}
 @media (prefers-reduced-motion:reduce){.sum-btn{animation:none}}
@@ -468,7 +466,6 @@ body.trava{overflow:hidden}
       <h2>A noite</h2>
       <p class="sum-tease">Ceia, fogos e brinde à meia-noite, e festa até amanhecer.</p>
       <span class="sum-btn"><span class="h-closed">Ver programação e cardápio</span><span class="h-open">Recolher</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="sum-chips" aria-hidden="true"><i>00h · Ceia e fogos</i><i>Leitoa e peru</i><i>Música ao vivo</i></span>
     </summary>
     <div class="tabs" role="tablist" aria-label="Programação e cardápio">
       <button type="button" role="tab" id="tab-prog" aria-selected="true" aria-controls="pn-prog">Programação</button>
@@ -853,6 +850,38 @@ body.trava{overflow:hidden}
     if(location.hash === "#mesas") document.getElementById("mesas").scrollIntoView();
     window.__refreshMesas = refresh;
     refresh(); carrega(); setInterval(carrega, 30000);
+  })();
+
+  // ---- Abrir/fechar "A noite" com animação ----
+  (function(){
+    var det = document.querySelector("#noite details"); if(!det) return;
+    var sum = det.querySelector("summary"), body = document.createElement("div");
+    body.className = "pn-body";
+    while(sum.nextSibling) body.appendChild(sum.nextSibling);
+    det.appendChild(body);
+    var reduz = matchMedia("(prefers-reduced-motion: reduce)").matches, busy = false;
+    var EASE = "cubic-bezier(.22,1,.36,1)";
+    function itens(){ return body.querySelectorAll('[role="tablist"], [role="tabpanel"]:not([hidden]) > *, [role="tabpanel"]:not([hidden]) li, [role="tabpanel"]:not([hidden]) .menu > div'); }
+    function anima(abrindo, fim){
+      var h = body.scrollHeight;
+      body.style.overflow = "hidden";
+      var cf = [{height:"0px", opacity:0},{height:h+"px", opacity:1}];
+      if(!abrindo) cf = cf.slice().reverse();
+      var a = body.animate(cf, {duration: abrindo ? 650 : 380, easing: EASE, fill:"both"});
+      if(abrindo){
+        Array.prototype.forEach.call(itens(), function(el, i){
+          el.animate([{opacity:0, transform:"translateY(16px)"},{opacity:1, transform:"none"}], {duration:520, delay:140 + i*65, easing:EASE, fill:"backwards"});
+        });
+      }
+      a.onfinish = function(){ a.cancel(); body.style.overflow = ""; fim(); };
+    }
+    sum.addEventListener("click", function(e){
+      e.preventDefault(); if(busy) return;
+      if(reduz){ det.open = !det.open; return; }
+      busy = true;
+      if(!det.open){ det.open = true; anima(true, function(){ busy = false; }); }
+      else { anima(false, function(){ det.open = false; busy = false; }); }
+    });
   })();
 
   // ---- Confirmação por WhatsApp ----
