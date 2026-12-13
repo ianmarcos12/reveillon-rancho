@@ -167,12 +167,10 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .prog summary::-webkit-details-marker{display:none}
 .prog summary:focus-visible{outline:3px solid var(--gold-2);outline-offset:6px}
 .prog summary h2{margin-bottom:0}
-.sum-tease{margin:6px auto 0;max-width:30ch;font-size:15px;color:var(--muted)}
 .sum-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:13px 24px;border-radius:999px;background:var(--gold);color:#fffdf6;font:600 15px var(--body);letter-spacing:.02em;box-shadow:0 6px 18px rgba(160,122,44,.32);animation:sumpulse 2.6s ease-out infinite}
 .sum-btn svg{width:18px;height:18px;transition:transform .3s}
 .prog summary:hover .sum-btn{filter:brightness(1.06)}
 .prog details[open] .sum-btn{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none;animation:none;padding:10px 22px}
-.prog details[open] .sum-tease{display:none}
 .prog details[open] .sum-btn svg{transform:rotate(180deg)}
 @keyframes sumpulse{0%{box-shadow:0 6px 18px rgba(160,122,44,.32),0 0 0 0 rgba(207,169,79,.55)}70%,100%{box-shadow:0 6px 18px rgba(160,122,44,.32),0 0 0 16px rgba(207,169,79,0)}}
 @media (prefers-reduced-motion:reduce){.sum-btn{animation:none}}
@@ -464,7 +462,6 @@ body.trava{overflow:hidden}
     <details>
     <summary>
       <h2>A noite</h2>
-      <p class="sum-tease">Ceia, fogos e brinde à meia-noite, e festa até amanhecer.</p>
       <span class="sum-btn"><span class="h-closed">Ver programação e cardápio</span><span class="h-open">Recolher</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </summary>
     <div class="tabs" role="tablist" aria-label="Programação e cardápio">

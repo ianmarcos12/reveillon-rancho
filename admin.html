@@ -85,10 +85,55 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
 .acoes{display:flex;gap:10px;margin-top:20px}
 .acoes .pri{flex:1}
 .resumo-v{margin-top:8px;font-size:14px;color:var(--muted)}
+/* entrada */
+body.fora header{padding-top:9vh}
+body.fora header h1{font-size:clamp(64px,15vw,104px)}
+.login{position:relative;max-width:400px;margin:26px auto 0;padding:30px 24px 24px;text-align:center;overflow:hidden}
+.login .cad{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f3e6bf,#e8cf86);color:#7a5a1a;box-shadow:0 6px 16px rgba(160,122,44,.25)}
+.login .cad svg{width:26px;height:26px}
+.login input{text-align:center;font-size:20px;letter-spacing:.3em}
+.login input::placeholder{letter-spacing:.05em;font-size:15px}
+.brilho{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.brilho i{position:absolute;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#f0cf70,rgba(207,169,79,0));opacity:0;animation:pisca 4.5s ease-in-out infinite}
+@keyframes pisca{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.brilho i{animation:none;opacity:.35}}
+header,main{position:relative;z-index:1}
+/* depois de entrar */
+body.dentro header{padding:18px 16px 0}
+body.dentro header h1{font-size:clamp(40px,8vw,54px)}
+body.dentro header .kick,body.dentro header p.sub,body.dentro header .orn{display:none}
+.abas{display:flex;justify-content:center;margin:6px 0 4px}
+.abas .seg2{display:inline-flex;padding:4px;border-radius:999px;background:#f0e7cc;border:1px solid var(--line)}
+.abas button{border:0;background:transparent;color:#7b6d52;padding:9px 22px}
+.abas button.on{background:var(--gold);color:#fff;box-shadow:0 4px 12px rgba(160,122,44,.3)}
+.mapa-wrap{display:grid;grid-template-columns:1.8fr 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.mapa-wrap{grid-template-columns:1fr}}
+.mapa-card{padding:14px 14px 10px}
+.mapa-card h3{margin:0 0 6px;font:400 32px var(--script);color:var(--gold);text-align:center}
+.mapa-card svg{display:block;width:100%;height:auto}
+.mapa-card .piso{fill:rgba(207,169,79,.07);stroke:var(--gold);stroke-width:1.4;stroke-dasharray:5 4}
+.mapa-card .somb{fill:#3a3226}
+.mapa-card .rot{font:600 9px "Josefin Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;fill:#7b6d52;text-anchor:middle}
+.mapa-card .rot.w{fill:#f0cf70}
+.mapa-card .m{cursor:pointer}
+.mapa-card .m rect{fill:#fffefa;stroke:var(--gold);stroke-width:1.4}
+.mapa-card .m circle{fill:#dccb9b}
+.mapa-card .m text{font:700 11px "Cormorant Garamond",serif;fill:#3a3226;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mapa-card .m:hover rect{stroke-width:2.6}
+.mapa-card .m.reservada rect{fill:#fff3d1;stroke:#c8872a;stroke-dasharray:3 2;stroke-width:1.8}
+.mapa-card .m.reservada circle{fill:#e8c77a}
+.mapa-card .m.paga rect{fill:#e5f3df;stroke:#2f7a3a;stroke-width:2}
+.mapa-card .m.paga circle{fill:#8cc47f}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.legenda span{display:inline-flex;align-items:center;gap:7px}
+.legenda i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--gold);background:#fffefa}
+.legenda i.r{background:#fff3d1;border:1.5px dashed #c8872a}
+.legenda i.p{background:#e5f3df;border-color:#2f7a3a}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stat:last-child{grid-column:span 2}header h1{font-size:24px}}
 </style>
 </head>
-<body>
+<body class="fora">
+<div class="brilho" aria-hidden="true"></div>
 <header>
   <p class="kick">Réveillon · Rancho Fortaleza</p>
   <h1>Painel de mesas</h1>
@@ -97,8 +142,9 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
 </header>
 <main class="wrap">
   <section class="card login" id="login">
-    <h2>Entrar</h2>
-    <p>Digite a senha do painel.</p>
+    <div class="cad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div>
+    <h2>Área reservada</h2>
+    <p>Digite a senha para ver as reservas.</p>
     <input id="senha" type="password" inputmode="numeric" placeholder="Senha" autocomplete="current-password">
     <div style="height:12px"></div>
     <button class="pri" id="entrar" style="width:100%">Entrar</button>
@@ -107,6 +153,7 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
 
   <div id="painel" hidden>
     <section class="card stats" id="stats"></section>
+    <div class="abas"><div class="seg2" id="abas"><button class="on" data-v="lista">Lista</button><button data-v="mapa">Mapa</button></div></div>
     <div class="tools">
       <input id="busca" type="search" placeholder="Buscar por nome ou mesa">
       <div class="chips" id="chips">
@@ -121,10 +168,19 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
       <button id="sair">Sair</button>
     </div>
     <p class="msg" id="msg2" role="status" style="text-align:left"></p>
+    <div id="v-lista">
     <h2 class="sec">Pavilhão <small id="cnt-p"></small></h2>
     <div class="grid" id="gp"></div>
     <h2 class="sec">Quiosque <small id="cnt-q"></small></h2>
     <div class="grid" id="gq"></div>
+    </div>
+    <div id="v-mapa" hidden>
+      <div class="legenda"><span><i></i>Livre</span><span><i class="r"></i>Reservada</span><span><i class="p"></i>Paga</span><span>Toque numa mesa para editar</span></div>
+      <div class="mapa-wrap">
+        <div class="card mapa-card"><h3>Pavilhão</h3><div id="mp-pav"></div></div>
+        <div class="card mapa-card"><h3>Quiosque</h3><div id="mp-qui"></div></div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -175,7 +231,7 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
       .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.message || "erro"); return j; }); });
   }
   function erroTxt(e){ return e==="senha" ? "Senha incorreta." : e==="bloqueado" ? "Muitas tentativas erradas. Aguarde 10 minutos e tente de novo." : "Não foi possível concluir (" + e + ")."; }
-  function sair(msg){ senha = ""; $("login").hidden = false; $("painel").hidden = true; $("msg").textContent = msg || ""; }
+  function sair(msg){ document.body.className = "fora"; senha = ""; $("login").hidden = false; $("painel").hidden = true; $("msg").textContent = msg || ""; }
 
   function carrega(){
     if(!senha) return Promise.resolve();
@@ -183,7 +239,7 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
       if(r.erro){ sair(erroTxt(r.erro)); return; }
       $("login").hidden = true; $("painel").hidden = false; $("msg").textContent = ""; $("msg2").textContent = "";
       dados = {}; r.rows.forEach(function(x){ dados[x.id] = x; });
-      desenha();
+      document.body.className = "dentro"; desenha(); pintaMapa();
     }).catch(function(e){ if(!$("painel").hidden) $("msg2").textContent = "Sem conexão. Tente atualizar."; else $("msg").textContent = "Sem conexão com o banco. Tente de novo."; });
   }
 
@@ -233,6 +289,50 @@ h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-tr
     });
   }
 
+  var NS = "http://www.w3.org/2000/svg", mapasOk = false;
+  function el(tag, at, pai){ var n = document.createElementNS(NS, tag); for(var k in at) n.setAttribute(k, at[k]); if(pai) pai.appendChild(n); return n; }
+  function tx(pai, x, y, t, cl){ var n = el("text", {x:x, y:y, "class":cl}, pai); n.textContent = t; return n; }
+  function mesaSvg(svg, id, cx, cy, sc){
+    var g = el("g", {"class":"m livre", "data-id":id, transform:"translate("+cx+" "+cy+") scale("+(sc||1)+")"}, svg);
+    [[0,-21],[0,21],[-21,0],[21,0]].forEach(function(o){ el("circle", {cx:o[0], cy:o[1], r:4.6}, g); });
+    el("rect", {x:-15, y:-15, width:30, height:30, rx:5}, g);
+    el("title", {}, g); tx(g, 0, 1, id.slice(1), "");
+    g.addEventListener("click", function(){ abre(id); });
+    return g;
+  }
+  function montaMapas(){
+    if(mapasOk) return; mapasOk = true;
+    var sp = el("svg", {viewBox:"0 0 640 320", role:"group", "aria-label":"Mapa do pavilhão"}, $("mp-pav"));
+    el("rect", {x:4, y:4, width:632, height:312, rx:14, "class":"piso"}, sp);
+    el("rect", {x:12, y:12, width:150, height:84, rx:6, "class":"somb"}, sp);
+    tx(sp, 87, 48, "Som", "rot w"); tx(sp, 87, 66, "e cantor", "rot w");
+    var n = 0;
+    for(var r=0;r<4;r++){ var ini = r===0 ? 243 : 45; for(var x=ini; x<=520; x+=66) mesaSvg(sp, "P"+(++n), x, 58+r*70); }
+    el("rect", {x:376, y:1, width:64, height:7, rx:2, fill:"#fffdf6", stroke:"#a07a2c", "stroke-width":1.6}, sp);
+    tx(sp, 408, 28, "Entrada", "rot");
+    var sq = el("svg", {viewBox:"0 0 360 372", role:"group", "aria-label":"Mapa do quiosque"}, $("mp-qui"));
+    var pts = []; for(var i=0;i<8;i++){ var a = (22.5+45*i)*Math.PI/180; pts.push((180+165*Math.cos(a)).toFixed(1)+","+(180+165*Math.sin(a)).toFixed(1)); }
+    el("polygon", {points:pts.join(" "), "class":"piso"}, sq);
+    for(var j=0;j<8;j++){ var b = (-67.5+45*j)*Math.PI/180; mesaSvg(sq, "Q"+(j+1), 180+112*Math.cos(b), 180+112*Math.sin(b), 1.3); }
+    mesaSvg(sq, "Q9", 180, 180, 1.3);
+    tx(sq, 180, 358, "Entrada · arco de flores", "rot");
+  }
+  function pintaMapa(){
+    if(!mapasOk) return;
+    document.querySelectorAll(".mapa-card .m").forEach(function(g){
+      var id = g.getAttribute("data-id"), r = dados[id], st = r ? r.status : "livre";
+      g.setAttribute("class", "m " + st);
+      g.querySelector("title").textContent = id + (r ? " · " + (r.nome||"sem nome") + " · " + (st==="paga" ? "paga" : "reservada") : " · livre");
+    });
+  }
+  function vista(v){
+    $("v-lista").hidden = v!=="lista"; $("v-mapa").hidden = v!=="mapa";
+    document.querySelectorAll("#abas button").forEach(function(b){ b.classList.toggle("on", b.dataset.v===v); });
+    $("busca").style.display = $("chips").style.display = v==="mapa" ? "none" : "";
+    if(v==="mapa"){ montaMapas(); pintaMapa(); }
+  }
+  $("abas").addEventListener("click", function(e){ var b = e.target.closest("button"); if(b) vista(b.dataset.v); });
+  (function(){ var bl = document.querySelector(".brilho"); for(var i=0;i<26;i++){ var d = document.createElement("i"); d.style.left = (Math.random()*100)+"%"; d.style.top = (Math.random()*100)+"%"; d.style.animationDelay = (Math.random()*4.5)+"s"; d.style.animationDuration = (3+Math.random()*3)+"s"; bl.appendChild(d); } })();
   function setStatus(s){ status = s; document.querySelectorAll("#f-seg button").forEach(function(b){ b.classList.toggle("on", b.dataset.s===s); }); }
   function falta(){ var v = num($("f-valor").value); $("f-falta").textContent = "Mesa " + brl(VALOR) + " · falta " + brl(Math.max(VALOR-v,0)); }
   function num(t){ var n = Number(String(t||"0").replace(/[^0-9,.]/g,"").replace(",",".")); return isNaN(n)||n<0 ? 0 : n; }
