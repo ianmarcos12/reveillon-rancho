@@ -6,28 +6,33 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#a07a2c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://dbmiekmtcelowppadkvn.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://dbmiekmtcelowppadkvn.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Painel de mesas · Réveillon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#a07a2c;--gold2:#cfa94f;--ink:#2f2616;--muted:#7d745b;--bg:#faf6ec;--card:#fffdf6;--line:#e6dbb8;--green:#2f7a3a;--greenbg:#e5f3df;--amber:#9a6a10;--amberbg:#fff3d1;--red:#9a3a1e}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Josefin Sans",system-ui,sans-serif}
+:root{--disp:"Cormorant Garamond",Georgia,serif;--script:"Great Vibes","Cormorant Garamond",cursive}
 .serif{font-family:Georgia,"Times New Roman",serif}
-header{background:linear-gradient(135deg,#8c6a22,#cfa94f 55%,#a07a2c);color:#fffdf6;padding:22px 16px 64px}
+header{text-align:center;padding:34px 16px 6px}
+header .kick{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 6px}
+header h1{margin:0;font:400 clamp(48px,11vw,76px)/1.05 var(--script);color:var(--gold)}
+header p.sub{margin:6px 0 0;font:italic 500 22px var(--disp);color:var(--gold)}
+header .orn{display:block;width:120px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header .wrap{padding:0}
-header h1{margin:0;font:600 28px/1.15 Georgia,serif;letter-spacing:.01em}
-header p{margin:4px 0 0;opacity:.9;font-size:14px}
-main{margin-top:-44px;padding-bottom:60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(120,90,30,.12)}
+main{margin-top:18px;padding-bottom:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(120,90,30,.10)}
 .login{max-width:380px;margin:30px auto 0;padding:26px 22px;text-align:center}
-.login h2{margin:0 0 6px;font:600 24px Georgia,serif;color:var(--gold)}
+.login h2{margin:0 0 6px;font:400 40px var(--script);color:var(--gold)}
 .login p{margin:0 0 16px;color:var(--muted);font-size:14px}
 input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(207,169,79,.25)}
-button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--gold);background:#fff;color:#6e521b;padding:10px 16px;font-weight:600}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:#6e521b;padding:10px 16px;font-weight:600}
 button:hover{background:#fbf3de}
 button.pri{background:var(--gold);color:#fff;border-color:var(--gold)}
 button.pri:hover{filter:brightness(1.07);background:var(--gold)}
@@ -36,8 +41,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .msg{min-height:22px;margin:12px 0 0;font-size:14px;color:var(--red);text-align:center}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px}
 .stat{padding:12px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);text-align:center}
-.stat b{display:block;font:600 24px/1.1 Georgia,serif;color:var(--ink)}
-.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat b{display:block;font:600 28px/1.1 var(--disp);color:var(--ink)}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.16em}
 .stat.r b{color:var(--amber)}.stat.p b{color:var(--green)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 4px}
 .tools input{flex:1 1 180px;max-width:320px}
@@ -45,13 +50,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chip{padding:8px 14px;border-radius:999px;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--muted)}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .sp{flex:1}
-h2.sec{margin:26px 0 10px;font:600 24px Georgia,serif;color:var(--gold)}
-h2.sec small{font:500 14px system-ui;color:var(--muted);margin-left:8px}
+h2.sec{margin:30px 0 12px;font:400 38px var(--script);color:var(--gold);text-align:center}
+h2.sec small{font:600 12px "Josefin Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-left:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .mesa{position:relative;text-align:left;padding:14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:118px;font-weight:400;color:var(--ink)}
 .mesa:hover{border-color:var(--gold);background:#fffaf0}
 .mesa .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mesa .num{font:600 26px/1 Georgia,serif;color:var(--ink)}
+.mesa .num{font:700 30px/1 var(--disp);color:var(--ink)}
 .badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.03em}
 .mesa.livre{border-style:dashed;background:transparent}
 .mesa.livre .badge{background:#eee8d6;color:var(--muted)}
@@ -69,7 +74,7 @@ h2.sec small{font:500 14px system-ui;color:var(--muted);margin-left:8px}
 .fundo[hidden]{display:none}
 .folha{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media(min-width:640px){.fundo{align-items:center}.folha{border-radius:22px}}
-.folha h3{margin:0 0 2px;font:600 26px Georgia,serif;color:var(--gold)}
+.folha h3{margin:0 0 2px;font:400 44px var(--script);color:var(--gold)}
 .folha .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
 .folha label{display:block;margin:12px 0 6px;font-size:13px;font-weight:600;color:#6e521b;text-transform:uppercase;letter-spacing:.06em}
 .seg{display:flex;gap:8px}
@@ -85,10 +90,10 @@ h2.sec small{font:500 14px system-ui;color:var(--muted);margin-left:8px}
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <h1>Painel de mesas</h1>
-    <p>Réveillon no Rancho Fortaleza · 31/12/2026</p>
-  </div>
+  <p class="kick">Réveillon · Rancho Fortaleza</p>
+  <h1>Painel de mesas</h1>
+  <p class="sub">31 de dezembro de 2026</p>
+  <i class="orn"></i>
 </header>
 <main class="wrap">
   <section class="card login" id="login">
@@ -157,7 +162,8 @@ h2.sec small{font:500 14px system-ui;color:var(--muted);margin-left:8px}
 (function(){
   var SB = "https://dbmiekmtcelowppadkvn.supabase.co/rest/v1/rpc/", K = "sb_publishable_885hftnlNobq-eJtm8wG1g_5HVCnqTJ";
   var VALOR = 350;
-  var senha = sessionStorage.getItem("ps") || "", dados = {}, filtro = "todas", editando = null, status = "reservada";
+  try{ sessionStorage.removeItem("ps"); localStorage.removeItem("ps"); }catch(e){}
+  var senha = "", dados = {}, filtro = "todas", editando = null, status = "reservada";
   var $ = function(i){ return document.getElementById(i); };
   var ids = []; for(var i=1;i<=29;i++) ids.push("P"+i); for(var j=1;j<=9;j++) ids.push("Q"+j);
   function brl(n){ return "R$ " + Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
@@ -169,7 +175,7 @@ h2.sec small{font:500 14px system-ui;color:var(--muted);margin-left:8px}
       .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.message || "erro"); return j; }); });
   }
   function erroTxt(e){ return e==="senha" ? "Senha incorreta." : e==="bloqueado" ? "Muitas tentativas erradas. Aguarde 10 minutos e tente de novo." : "Não foi possível concluir (" + e + ")."; }
-  function sair(msg){ senha = ""; sessionStorage.removeItem("ps"); $("login").hidden = false; $("painel").hidden = true; $("msg").textContent = msg || ""; }
+  function sair(msg){ senha = ""; $("login").hidden = false; $("painel").hidden = true; $("msg").textContent = msg || ""; }
 
   function carrega(){
     if(!senha) return Promise.resolve();
@@ -372,11 +378,12 @@ function xlsxBytes(L){ // L: {titulo, sub, resumo:[[rotulo,valor,tipo]], cab:[..
     a.download = "mesas-reveillon.xlsx"; document.body.appendChild(a); a.click(); a.remove();
   }
   $("baixar").addEventListener("click", planilha);
-  $("entrar").addEventListener("click", function(){ senha = $("senha").value.trim(); if(!senha) return; sessionStorage.setItem("ps", senha); $("senha").value = ""; carrega(); });
+  $("entrar").addEventListener("click", function(){ senha = $("senha").value.trim(); if(!senha) return; $("senha").value = ""; carrega(); });
   $("senha").addEventListener("keydown", function(e){ if(e.key==="Enter") $("entrar").click(); });
   $("atualizar").addEventListener("click", carrega);
   $("sair").addEventListener("click", function(){ sair(""); });
-  if(senha) carrega();
+  var ocioso; function zera(){ clearTimeout(ocioso); ocioso = setTimeout(function(){ if(senha) sair("Sessão encerrada por inatividade. Digite a senha de novo."); }, 15*60*1000); }
+  ["click","keydown","touchstart"].forEach(function(ev){ addEventListener(ev, zera, {passive:true}); }); zera();
   setInterval(function(){ if(!document.hidden && $("fundo").hidden) carrega(); }, 30000);
 })();
 </script>
