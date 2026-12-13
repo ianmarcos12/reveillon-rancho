@@ -311,6 +311,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .mesa.paga text{fill:#4a3a16;text-decoration:none}
 .mesa-nome{display:block;margin-top:14px;font-size:14px;color:var(--ink)}
 #mesa-nome{width:100%;max-width:380px;margin-top:6px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fffefa;color:var(--ink)}
+.actions[hidden]{display:none}
 .mesa-aviso{margin-top:10px;font-size:14px;color:#8a3b1e}
 .ilus{margin:12px 0 0}
 .ilus img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
@@ -439,9 +440,10 @@ body.trava{overflow:hidden}
     <div class="escolha" id="mesa-sel" aria-live="polite"></div>
     <label class="mesa-nome" for="mesa-nome">Seu nome (para anotarmos a reserva)</label>
     <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
-    <div class="actions"><a class="btn" id="mesa-wa" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">Reservar no WhatsApp</a></div>
+    <div class="actions"><button type="button" class="btn" id="mesa-reservar" aria-disabled="true">Reservar mesa</button></div>
+    <div class="actions" id="mesa-wa-box" hidden><a class="btn" id="mesa-wa" href="#" target="_blank" rel="noopener noreferrer">Avisar no WhatsApp (opcional)</a></div>
     <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
-    <p class="muted nota"><b>Legenda do mapa:</b> mesa tracejada = reservada (aguardando Pix) · mesa escura = paga. Ao tocar em Reservar no WhatsApp, a mesa fica reservada para você na hora.</p>
+    <p class="muted nota"><b>Legenda do mapa:</b> mesa tracejada = reservada (aguardando Pix) · mesa escura = paga. Ao tocar em Reservar mesa, ela fica reservada para você na hora.</p>
     <p class="muted nota">A mesa só fica garantida depois do Pix de 50% do valor (R$ 175,00) e da confirmação pelo WhatsApp. O restante é pago no dia. Valor da mesa (4 pessoas): R$ 350,00, comida inclusa.</p>
   </section>
 
@@ -729,7 +731,7 @@ body.trava{overflow:hidden}
     mesa(sq, "Q9", 180, 180, 1.3); }
     txt(sq, 180, 358, "Entrada · arco de flores", "rot g");
 
-    var sel = document.getElementById("mesa-sel"), wa2 = document.getElementById("mesa-wa");
+    var sel = document.getElementById("mesa-sel"), wa2 = document.getElementById("mesa-wa"), resBtn = document.getElementById("mesa-reservar"), waBox = document.getElementById("mesa-wa-box");
     function lista(){ return ordem.filter(function(id){ return mesasSel.indexOf(id) > -1; }); }
     function rotulo(id){ return nomes[id.charAt(0)] + " " + id.slice(1); }
     function refresh(){
@@ -745,10 +747,10 @@ body.trava{overflow:hidden}
       mmSel.innerHTML = n ? "<b>" + (n===1 ? "1 mesa" : n + " mesas") + "</b>" + (n*4) + " lugares" : "Nenhuma mesa escolhida";
       if(!n){
         sel.innerHTML = "<strong>Nenhuma mesa escolhida</strong>Toque numa mesa livre do mapa.";
-        wa2.setAttribute("aria-disabled","true"); wa2.setAttribute("href","#");
+        resBtn.setAttribute("aria-disabled","true");
       } else {
         sel.innerHTML = "<strong>" + (n===1 ? "Mesa escolhida" : n + " mesas escolhidas") + "</strong>" + mesasSel.map(rotulo).join(", ") + " · " + (n*4) + " lugares";
-        var qn = (document.getElementById("mesa-nome")||{}).value; qn = qn ? qn.trim() : ""; var t = "Olá! " + (qn ? "Aqui é " + qn + ". " : "") + "Quero reservar " + (n===1 ? "a mesa" : "as mesas") + " " + mesasSel.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (n*4) + " lugares).";
+        resBtn.removeAttribute("aria-disabled");
         wa2.removeAttribute("aria-disabled"); wa2.setAttribute("href", "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t));
       }
       if(typeof updWa === "function" && typeof nome !== "undefined") updWa();
@@ -762,28 +764,27 @@ body.trava{overflow:hidden}
       }).catch(function(){});
     }
     var avisoEl = document.getElementById("mesa-aviso"), reservando = false;
-    wa2.addEventListener("click", function(e){
-      if(wa2.getAttribute("aria-disabled") === "true"){ e.preventDefault(); return; }
-      if(reservando){ e.preventDefault(); return; }
-      e.preventDefault();
+    function mostraWa(ids, nomeRes){
+      var t = "Olá! Aqui é " + nomeRes + ". Reservei " + (ids.length===1 ? "a mesa " : "as mesas ") + ids.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (ids.length*4) + " lugares). Vou fazer o Pix do sinal.";
+      wa2.setAttribute("href", "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t));
+      waBox.hidden = false;
+    }
+    resBtn.addEventListener("click", function(){
+      if(resBtn.getAttribute("aria-disabled") === "true" || reservando) return;
       var nm = document.getElementById("mesa-nome"), nomeRes = nm.value.trim();
       if(nomeRes.length < 2){ avisoEl.textContent = "Escreva seu nome acima para reservar a mesa."; nm.focus(); return; }
-      var href = wa2.getAttribute("href"), escolhidas = mesasSel.slice();
+      var escolhidas = mesasSel.slice();
       reservando = true; avisoEl.textContent = "Reservando sua mesa…";
-      var fim = function(){ reservando = false; };
       rpc("reservar_mesas", {p_mesas: escolhidas, p_nome: nomeRes}).then(function(r){
+        reservando = false;
         r.ok.forEach(function(id){ ESTADO[id] = "reservada"; if(RESERVADAS.indexOf(id)<0) RESERVADAS.push(id); });
-        if(r.ocupadas.length){
-          mesasSel = mesasSel.filter(function(id){ return r.ocupadas.indexOf(id) < 0 && r.ok.indexOf(id) < 0; });
-          avisoEl.textContent = "Ops: " + r.ocupadas.map(rotulo).join(", ") + (r.ocupadas.length>1 ? " já foram reservadas" : " já foi reservada") + " por outra pessoa. " + (r.ok.length ? "As demais ficaram reservadas para você; escolha outra no mapa para substituir." : "Escolha outra mesa no mapa.");
-          refresh(); fim();
-          if(r.ok.length){ var t = "Olá! Aqui é " + nomeRes + ". Reservei " + (r.ok.length===1 ? "a mesa " : "as mesas ") + r.ok.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (r.ok.length*4) + " lugares)."; window.location.href = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t); }
-          return;
-        }
-        mesasSel = []; avisoEl.textContent = "Mesa reservada para você! Abrindo o WhatsApp…";
-        refresh(); fim(); window.location.href = href;
+        mesasSel = mesasSel.filter(function(id){ return r.ocupadas.indexOf(id) < 0 && r.ok.indexOf(id) < 0; });
+        var msg = "";
+        if(r.ok.length){ msg = (r.ok.length===1 ? "Mesa " : "Mesas ") + r.ok.map(rotulo).join(", ") + (r.ok.length===1 ? " reservada" : " reservadas") + " para " + nomeRes + "! Faça o Pix do sinal para garantir; se quiser, avise no WhatsApp abaixo."; mostraWa(r.ok, nomeRes); }
+        if(r.ocupadas.length){ msg += (msg ? " " : "") + "Ops: " + r.ocupadas.map(rotulo).join(", ") + (r.ocupadas.length>1 ? " já foram reservadas" : " já foi reservada") + " por outra pessoa. Escolha outra no mapa."; }
+        avisoEl.textContent = msg; refresh();
       }).catch(function(){
-        avisoEl.textContent = ""; fim(); window.location.href = href;
+        reservando = false; avisoEl.textContent = "Não consegui reservar agora. Verifique a internet e tente de novo.";
       });
     });
     document.getElementById("mesa-nome").addEventListener("input", function(){ refresh(); });
