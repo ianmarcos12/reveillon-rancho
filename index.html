@@ -323,7 +323,11 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .leg i.r{background:#e9e4d6;border:1.5px dashed #b0a68b}
 .leg i.d{background:#3a3226;border-color:#3a3226}
 .leg i.p{background:rgba(207,169,79,.3)}
-.escolha{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(207,169,79,.13);border:1px solid var(--line);font-size:15px}
+.reserva{margin-top:20px;padding:20px 18px 16px;border-radius:16px;background:#fffdf6;border:1px solid var(--line);box-shadow:0 8px 24px rgba(160,122,44,.12);text-align:left}
+.reserva[hidden]{display:none}
+.reserva .actions{margin-top:14px}
+.reserva .nota{margin-top:10px}
+.escolha{padding:12px 14px;border-radius:12px;background:rgba(207,169,79,.13);border:1px solid var(--line);font-size:15px}
 .escolha strong{display:block;font:600 20px var(--display);color:var(--gold);margin-bottom:2px}
 .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .menu.ceia{grid-template-columns:1fr;gap:14px;margin-top:18px}
@@ -435,14 +439,16 @@ body.trava{overflow:hidden}
 
   <section class="mesas" id="mesas">
     <h2>Escolha sua mesa</h2>
-    <p class="muted">Mesas de bar com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
+    <p class="muted">Mesas com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
     <button type="button" class="btn abrir" id="abrir-mapa" aria-haspopup="dialog">Escolher minha mesa no mapa</button>
-    <div class="escolha" id="mesa-sel" aria-live="polite"></div>
-    <label class="mesa-nome" for="mesa-nome">Seu nome (para anotarmos a reserva)</label>
-    <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
-    <div class="actions"><button type="button" class="btn" id="mesa-reservar" aria-disabled="true">Reservar</button></div>
-    <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
-    <p class="muted nota">A mesa só fica garantida depois do Pix.</p>
+    <div class="reserva" id="reserva" hidden>
+      <div class="escolha" id="mesa-sel" aria-live="polite"></div>
+      <label class="mesa-nome" for="mesa-nome">Seu nome</label>
+      <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
+      <div class="actions"><button type="button" class="btn" id="mesa-reservar" aria-disabled="true">Reservar</button></div>
+      <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
+      <p class="muted nota">A mesa só fica garantida depois do Pix.</p>
+    </div>
   </section>
 
   <section class="prog" id="noite">
@@ -743,6 +749,7 @@ body.trava{overflow:hidden}
       });
       var n = mesasSel.length;
       mmSel.innerHTML = n ? "<b>" + (n===1 ? "1 mesa" : n + " mesas") + "</b>" + (n*4) + " lugares" : "Nenhuma mesa escolhida";
+      document.getElementById("reserva").hidden = !(n || document.getElementById("mesa-aviso").textContent);
       if(!n){
         sel.innerHTML = "<strong>Nenhuma mesa escolhida</strong>Toque numa mesa livre do mapa.";
         resBtn.setAttribute("aria-disabled","true");
