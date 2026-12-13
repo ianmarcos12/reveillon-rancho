@@ -19,8 +19,9 @@ button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #a07a2c;
 button.pri{background:#a07a2c;color:#fff}
 .resumo{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .resumo span{background:#fff;border:1px solid #e1d6b0;border-radius:999px;padding:4px 12px;font-size:14px}
-.linha{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #e8dfc0;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.linha{display:grid;grid-template-columns:50px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #e8dfc0;border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .linha b{font-size:17px}
+.nm{font-weight:600}
 .st{font-size:13px;color:#7d745b}
 .linha.reservada{background:#fff6dc;border-color:#e0b64a}
 .linha.paga{background:#e3f2dc;border-color:#6aa65a}
@@ -33,7 +34,7 @@ button.pri{background:#a07a2c;color:#fff}
 <body>
 <div class="top">
   <h1>Painel de mesas · Réveillon</h1>
-  <p class="muted">Quando alguém toca em "Reservar no WhatsApp", a mesa aparece aqui como <b>Reservada</b>. Depois do Pix, toque em <b>Paga</b>. Para liberar a mesa, toque em <b>Livre</b>.</p>
+  <p class="muted">Quando alguém toca em "Reservar no WhatsApp", a mesa aparece aqui como <b>Reservada</b>. Depois do Pix, toque em <b>Sinal R$ 175</b> ou <b>Quitada R$ 350</b> (ou informe outro valor). Para liberar a mesa, toque em <b>Livre</b>.</p>
   <div id="login">
     <input id="senha" type="password" placeholder="Senha do painel" autocomplete="current-password">
     <button class="pri" id="entrar">Entrar</button>
@@ -41,7 +42,7 @@ button.pri{background:#a07a2c;color:#fff}
   <p id="msg" role="status"></p>
   <div id="painel" hidden>
     <div class="resumo" id="resumo"></div>
-    <button id="atualizar">Atualizar agora</button> <button id="sair">Sair</button>
+    <button class="pri" id="baixar">Baixar planilha (Excel)</button> <button id="atualizar">Atualizar agora</button> <button id="sair">Sair</button>
     <h2>Pavilhão</h2><div id="lp"></div>
     <h2>Quiosque</h2><div id="lq"></div>
   </div>
@@ -49,36 +50,53 @@ button.pri{background:#a07a2c;color:#fff}
 <script>
 (function(){
   var SB = "https://dbmiekmtcelowppadkvn.supabase.co/rest/v1/rpc/", K = "sb_publishable_885hftnlNobq-eJtm8wG1g_5HVCnqTJ";
-  var senha = sessionStorage.getItem("ps") || "", timer = null;
+  var VALOR = 350, SINAL = 175;
+  var senha = sessionStorage.getItem("ps") || "", dados = {};
   var $ = function(i){ return document.getElementById(i); };
   function rpc(fn, body){
     return fetch(SB+fn, {method:"POST", headers:{"apikey":K,"Content-Type":"application/json"}, body:JSON.stringify(body)})
       .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.message || "erro"); return j; }); });
   }
   var ids = []; for(var i=1;i<=29;i++) ids.push("P"+i); for(var j=1;j<=9;j++) ids.push("Q"+j);
+  function area(id){ return id.charAt(0)==="P" ? "Pavilhão" : "Quiosque"; }
+  function brl(n){ return "R$ " + Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function hora(t){ try{ return new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+  function salvar(id, st, nome, valor, obs){
+    return rpc("admin_salvar", {p_senha:senha, p_mesa:id, p_status:st, p_nome:nome, p_valor:valor, p_obs:obs}).then(carrega).catch(function(e){ $("msg").textContent = e.message; });
+  }
   function carrega(){
     if(!senha) return;
     rpc("admin_listar", {p_senha: senha}).then(function(rows){
       $("login").hidden = true; $("painel").hidden = false; $("msg").textContent = "";
-      var m = {}; rows.forEach(function(r){ m[r.id] = r; });
+      dados = {}; rows.forEach(function(r){ dados[r.id] = r; });
       var nr = rows.filter(function(r){ return r.status==="reservada"; }).length, np = rows.length - nr;
-      $("resumo").innerHTML = "<span>Reservadas: <b>"+nr+"</b></span><span>Pagas: <b>"+np+"</b></span><span>Livres: <b>"+(ids.length-rows.length)+"</b></span>";
+      var rec = rows.reduce(function(t,r){ return t + Number(r.valor_pago||0); }, 0);
+      var rec_total = rows.length * VALOR;
+      $("resumo").innerHTML = "<span>Reservadas: <b>"+nr+"</b></span><span>Pagas: <b>"+np+"</b></span><span>Livres: <b>"+(ids.length-rows.length)+"</b></span><span>Recebido: <b>"+brl(rec)+"</b></span><span>A receber: <b>"+brl(Math.max(rec_total-rec,0))+"</b></span>";
       ["P","Q"].forEach(function(t){
         var box = $(t==="P" ? "lp" : "lq"); box.innerHTML = "";
         ids.filter(function(id){ return id.charAt(0)===t; }).forEach(function(id){
-          var r = m[id], st = r ? r.status : "livre";
+          var r = dados[id], st = r ? r.status : "livre";
           var d = document.createElement("div"); d.className = "linha " + st;
-          var info = st==="livre" ? "Livre" : (st==="paga" ? "Paga" : "Reservada") + (r.nome ? " · " + r.nome : "") + " · " + hora(r.criado_em);
-          d.innerHTML = "<b>"+id+"</b><span class='st'></span><div class='btns'></div>";
-          d.querySelector(".st").textContent = info;
-          [["reservada","Reservada"],["paga","Paga"],["livre","Livre"]].forEach(function(o){
-            var b = document.createElement("button"); b.textContent = o[1]; if(st===o[0]) b.className = "on";
-            b.addEventListener("click", function(){
-              rpc("admin_definir", {p_senha: senha, p_mesa: id, p_status: o[0]}).then(carrega).catch(function(e){ $("msg").textContent = e.message; });
-            });
-            d.querySelector(".btns").appendChild(b);
-          });
+          if(st==="livre"){
+            d.innerHTML = "<b>"+id+"</b><span class='st'>Livre</span><div class='btns'></div>";
+            var b0 = document.createElement("button"); b0.textContent = "Reservar manualmente";
+            b0.addEventListener("click", function(){ var n = prompt("Nome de quem reservou a mesa "+id+":"); if(n && n.trim()) salvar(id,"reservada",n.trim(),0,""); });
+            d.querySelector(".btns").appendChild(b0);
+          } else {
+            var falta = Math.max(VALOR - Number(r.valor_pago||0), 0);
+            d.innerHTML = "<b>"+id+"</b><div><div class='nm'></div><div class='st'></div></div><div class='btns'></div>";
+            d.querySelector(".nm").textContent = (r.nome || "(sem nome)");
+            d.querySelector(".st").textContent = (st==="paga" ? "Paga" : "Reservada") + " · " + hora(r.criado_em) + " · pago " + brl(r.valor_pago) + " · falta " + brl(falta) + (r.obs ? " · " + r.obs : "");
+            var bt = d.querySelector(".btns");
+            function btn(txt, on, fn){ var b = document.createElement("button"); b.textContent = txt; if(on) b.className = "on"; b.addEventListener("click", fn); bt.appendChild(b); }
+            btn("Reservada", st==="reservada", function(){ salvar(id,"reservada",r.nome,r.valor_pago,r.obs); });
+            btn("Sinal "+brl(SINAL), false, function(){ salvar(id,"paga",r.nome,SINAL,r.obs); });
+            btn("Quitada "+brl(VALOR), false, function(){ salvar(id,"paga",r.nome,VALOR,r.obs); });
+            btn("Outro valor…", false, function(){ var v = prompt("Quanto já foi pago da mesa "+id+"? (só números, ex.: 175)", String(r.valor_pago||0)); if(v===null) return; var n = Number(String(v).replace(",",".")); if(isNaN(n)||n<0) return; salvar(id, n>0 ? "paga" : "reservada", r.nome, n, r.obs); });
+            btn("Nome/obs…", false, function(){ var n = prompt("Nome:", r.nome||""); if(n===null) return; var o = prompt("Observação (ex.: Pix do João, fiado):", r.obs||""); if(o===null) return; salvar(id,st,n.trim(),r.valor_pago,o.trim()); });
+            btn("Livre", false, function(){ if(confirm("Liberar a mesa "+id+"? O nome e o valor serão apagados.")) salvar(id,"livre","",0,""); });
+          }
           box.appendChild(d);
         });
       });
@@ -87,12 +105,25 @@ button.pri{background:#a07a2c;color:#fff}
       if(/senha/.test(e.message)){ senha = ""; sessionStorage.removeItem("ps"); $("login").hidden = false; $("painel").hidden = true; }
     });
   }
+  function csvCel(v){ v = String(v==null?"":v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+  $("baixar").addEventListener("click", function(){
+    var linhas = [["Mesa","Área","Situação","Nome","Valor da mesa","Pago","Falta","Reservada em","Observação"]];
+    ids.forEach(function(id){
+      var r = dados[id];
+      if(!r){ linhas.push([id, area(id), "Livre", "", VALOR, 0, VALOR, "", ""]); return; }
+      var pago = Number(r.valor_pago||0), falta = Math.max(VALOR-pago,0);
+      linhas.push([id, area(id), r.status==="paga" ? (falta>0 ? "Sinal pago" : "Quitada") : "Reservada", r.nome||"", VALOR, pago, falta, hora(r.criado_em), r.obs||""]);
+    });
+    var txt = "\ufeff" + linhas.map(function(l){ return l.map(function(c){ return csvCel(typeof c==="number" ? String(c).replace(".",",") : c); }).join(";"); }).join("\r\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
+    a.download = "mesas-reveillon.csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
   $("entrar").addEventListener("click", function(){ senha = $("senha").value; sessionStorage.setItem("ps", senha); carrega(); });
   $("senha").addEventListener("keydown", function(e){ if(e.key==="Enter") $("entrar").click(); });
   $("atualizar").addEventListener("click", carrega);
   $("sair").addEventListener("click", function(){ sessionStorage.removeItem("ps"); location.reload(); });
   if(senha) carrega();
-  timer = setInterval(carrega, 20000);
+  setInterval(function(){ if(!document.hidden) carrega(); }, 30000);
 })();
 </script>
 </body>

@@ -309,6 +309,8 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .mesa.paga rect{fill:#d8cfb4;stroke:#6e521b;stroke-dasharray:none;stroke-width:2}
 .mesa.paga circle{fill:#b9a56d}
 .mesa.paga text{fill:#4a3a16;text-decoration:none}
+.mesa-nome{display:block;margin-top:14px;font-size:14px;color:var(--ink)}
+#mesa-nome{width:100%;max-width:380px;margin-top:6px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fffefa;color:var(--ink)}
 .mesa-aviso{margin-top:10px;font-size:14px;color:#8a3b1e}
 .ilus{margin:12px 0 0}
 .ilus img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
@@ -435,6 +437,8 @@ body.trava{overflow:hidden}
     <p class="muted">Mesas de bar com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
     <button type="button" class="btn abrir" id="abrir-mapa" aria-haspopup="dialog">Escolher minha mesa no mapa</button>
     <div class="escolha" id="mesa-sel" aria-live="polite"></div>
+    <label class="mesa-nome" for="mesa-nome">Seu nome (para anotarmos a reserva)</label>
+    <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
     <div class="actions"><a class="btn" id="mesa-wa" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">Reservar no WhatsApp</a></div>
     <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
     <p class="muted nota"><b>Legenda do mapa:</b> mesa tracejada = reservada (aguardando Pix) · mesa escura = paga. Ao tocar em Reservar no WhatsApp, a mesa fica reservada para você na hora.</p>
@@ -744,7 +748,7 @@ body.trava{overflow:hidden}
         wa2.setAttribute("aria-disabled","true"); wa2.setAttribute("href","#");
       } else {
         sel.innerHTML = "<strong>" + (n===1 ? "Mesa escolhida" : n + " mesas escolhidas") + "</strong>" + mesasSel.map(rotulo).join(", ") + " · " + (n*4) + " lugares";
-        var t = "Olá! Quero reservar " + (n===1 ? "a mesa" : "as mesas") + " " + mesasSel.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (n*4) + " lugares).";
+        var qn = (document.getElementById("mesa-nome")||{}).value; qn = qn ? qn.trim() : ""; var t = "Olá! " + (qn ? "Aqui é " + qn + ". " : "") + "Quero reservar " + (n===1 ? "a mesa" : "as mesas") + " " + mesasSel.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (n*4) + " lugares).";
         wa2.removeAttribute("aria-disabled"); wa2.setAttribute("href", "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t));
       }
       if(typeof updWa === "function" && typeof nome !== "undefined") updWa();
@@ -762,16 +766,18 @@ body.trava{overflow:hidden}
       if(wa2.getAttribute("aria-disabled") === "true"){ e.preventDefault(); return; }
       if(reservando){ e.preventDefault(); return; }
       e.preventDefault();
+      var nm = document.getElementById("mesa-nome"), nomeRes = nm.value.trim();
+      if(nomeRes.length < 2){ avisoEl.textContent = "Escreva seu nome acima para reservar a mesa."; nm.focus(); return; }
       var href = wa2.getAttribute("href"), escolhidas = mesasSel.slice();
       reservando = true; avisoEl.textContent = "Reservando sua mesa…";
       var fim = function(){ reservando = false; };
-      rpc("reservar_mesas", {p_mesas: escolhidas, p_nome: (document.getElementById("nome").value || "").trim()}).then(function(r){
+      rpc("reservar_mesas", {p_mesas: escolhidas, p_nome: nomeRes}).then(function(r){
         r.ok.forEach(function(id){ ESTADO[id] = "reservada"; if(RESERVADAS.indexOf(id)<0) RESERVADAS.push(id); });
         if(r.ocupadas.length){
           mesasSel = mesasSel.filter(function(id){ return r.ocupadas.indexOf(id) < 0 && r.ok.indexOf(id) < 0; });
           avisoEl.textContent = "Ops: " + r.ocupadas.map(rotulo).join(", ") + (r.ocupadas.length>1 ? " já foram reservadas" : " já foi reservada") + " por outra pessoa. " + (r.ok.length ? "As demais ficaram reservadas para você; escolha outra no mapa para substituir." : "Escolha outra mesa no mapa.");
           refresh(); fim();
-          if(r.ok.length){ var t = "Olá! Reservei " + (r.ok.length===1 ? "a mesa " : "as mesas ") + r.ok.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (r.ok.length*4) + " lugares)."; window.location.href = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t); }
+          if(r.ok.length){ var t = "Olá! Aqui é " + nomeRes + ". Reservei " + (r.ok.length===1 ? "a mesa " : "as mesas ") + r.ok.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (r.ok.length*4) + " lugares)."; window.location.href = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t); }
           return;
         }
         mesasSel = []; avisoEl.textContent = "Mesa reservada para você! Abrindo o WhatsApp…";
@@ -780,6 +786,7 @@ body.trava{overflow:hidden}
         avisoEl.textContent = ""; fim(); window.location.href = href;
       });
     });
+    document.getElementById("mesa-nome").addEventListener("input", function(){ refresh(); });
     function toggle(g){
       var id = g.getAttribute("data-id");
       if(RESERVADAS.indexOf(id) > -1) return;
