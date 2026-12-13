@@ -352,7 +352,18 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .mdlg .bar{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fffdf6;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(160,122,44,.12)}
 .mdlg .bar span{font-size:14px;line-height:1.25}
 .mdlg .bar b{display:block;font:600 18px var(--display);color:var(--gold)}
-.mesas .abrir{margin-top:16px}
+.mesas{text-align:center}
+.mesas .abrir{display:block;margin:20px auto 0}
+.cdlg .in{max-width:520px;padding:16px 20px 40px}
+.cdlg .top h2{font-size:34px}
+.cdlg .escolha{margin-top:20px;text-align:left}
+.cdlg .mesa-nome{text-align:left}
+.cdlg #mesa-nome{max-width:none}
+.cdlg .actions{margin-top:16px}
+.cdlg .actions .btn{width:100%}
+.cdlg .nota{text-align:center}
+.cdlg .mesa-aviso{text-align:center}
+.voltar{display:block;margin:14px auto 0;background:none;border:0;color:var(--gold);font:500 15px var(--body);text-decoration:underline;cursor:pointer}
 body.trava{overflow:hidden}
 @media (min-width:1000px){.mdlg .in{padding:28px 40px 120px}.mdlg .top h2{font-size:48px}}
 
@@ -441,14 +452,6 @@ body.trava{overflow:hidden}
     <h2>Escolha sua mesa</h2>
     <p class="muted">Mesas com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
     <button type="button" class="btn abrir" id="abrir-mapa" aria-haspopup="dialog">Escolher minha mesa no mapa</button>
-    <div class="reserva" id="reserva" hidden>
-      <div class="escolha" id="mesa-sel" aria-live="polite"></div>
-      <label class="mesa-nome" for="mesa-nome">Seu nome</label>
-      <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
-      <div class="actions"><button type="button" class="btn" id="mesa-reservar" aria-disabled="true">Reservar</button></div>
-      <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
-      <p class="muted nota">A mesa só fica garantida depois do Pix.</p>
-    </div>
   </section>
 
   <section class="prog" id="noite">
@@ -536,6 +539,18 @@ body.trava{overflow:hidden}
     </ul>
   </div>
   <div class="bar"><span id="mm-sel" aria-live="polite"></span><button type="button" class="btn" id="mm-ok">Concluir</button></div>
+</div>
+<div class="mdlg cdlg" id="reserva-modal" role="dialog" aria-modal="true" aria-labelledby="rv-t" hidden>
+  <div class="in">
+    <div class="top"><h2 id="rv-t">Confirmar reserva</h2><button type="button" class="x" id="rv-x" aria-label="Fechar">×</button></div>
+    <div class="escolha" id="mesa-sel" aria-live="polite"></div>
+    <label class="mesa-nome" for="mesa-nome">Seu nome</label>
+    <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
+    <div class="actions"><button type="button" class="btn" id="mesa-reservar" aria-disabled="true">Reservar</button></div>
+    <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
+    <p class="muted nota">A mesa só fica garantida depois do Pix.</p>
+    <button type="button" class="voltar" id="rv-voltar">← Trocar mesas no mapa</button>
+  </div>
 </div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <button type="button" class="x" id="lb-x" aria-label="Fechar">×</button>
@@ -749,7 +764,6 @@ body.trava{overflow:hidden}
       });
       var n = mesasSel.length;
       mmSel.innerHTML = n ? "<b>" + (n===1 ? "1 mesa" : n + " mesas") + "</b>" + (n*4) + " lugares" : "Nenhuma mesa escolhida";
-      document.getElementById("reserva").hidden = !(n || document.getElementById("mesa-aviso").textContent);
       if(!n){
         sel.innerHTML = "<strong>Nenhuma mesa escolhida</strong>Toque numa mesa livre do mapa.";
         resBtn.setAttribute("aria-disabled","true");
@@ -816,11 +830,16 @@ body.trava{overflow:hidden}
     });
     var modal = document.getElementById("mesas-modal"), abrir = document.getElementById("abrir-mapa"), mmSel = document.getElementById("mm-sel");
     function abre(){ modal.hidden = false; document.body.classList.add("trava"); modal.scrollTop = 0; document.getElementById("mm-x").focus(); }
-    function fecha(){ modal.hidden = true; document.body.classList.remove("trava"); abrir.focus(); if(mesasSel.length) sel.scrollIntoView({block:"center"}); }
+    var rvModal = document.getElementById("reserva-modal");
+    function fecha(){ modal.hidden = true; document.body.classList.remove("trava"); abrir.focus(); }
+    function abreRes(){ modal.hidden = true; rvModal.hidden = false; document.body.classList.add("trava"); rvModal.scrollTop = 0; avisoEl.textContent = ""; document.getElementById("mesa-nome").focus(); }
+    function fechaRes(){ rvModal.hidden = true; document.body.classList.remove("trava"); abrir.focus(); }
     abrir.addEventListener("click", abre);
     document.getElementById("mm-x").addEventListener("click", fecha);
-    document.getElementById("mm-ok").addEventListener("click", fecha);
-    addEventListener("keydown", function(e){ if(e.key==="Escape" && !modal.hidden) fecha(); });
+    document.getElementById("mm-ok").addEventListener("click", function(){ if(mesasSel.length) abreRes(); else fecha(); });
+    document.getElementById("rv-x").addEventListener("click", fechaRes);
+    document.getElementById("rv-voltar").addEventListener("click", function(){ rvModal.hidden = true; abre(); });
+    addEventListener("keydown", function(e){ if(e.key!=="Escape") return; if(!rvModal.hidden) fechaRes(); else if(!modal.hidden) fecha(); });
     if(location.hash === "#mesas") document.getElementById("mesas").scrollIntoView();
     window.__refreshMesas = refresh;
     refresh(); carrega(); setInterval(carrega, 30000);
