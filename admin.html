@@ -5,125 +5,379 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#a07a2c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://dbmiekmtcelowppadkvn.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Painel de mesas</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Painel de mesas · Réveillon</title>
 <style>
+:root{--gold:#a07a2c;--gold2:#cfa94f;--ink:#2f2616;--muted:#7d745b;--bg:#faf6ec;--card:#fffdf6;--line:#e6dbb8;--green:#2f7a3a;--greenbg:#e5f3df;--amber:#9a6a10;--amberbg:#fff3d1;--red:#9a3a1e}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,Segoe UI,Arial,sans-serif;background:#faf6ea;color:#2f2616;padding:16px}
-h1{font-size:22px;margin:0 0 4px}
-h2{font-size:17px;margin:22px 0 8px;color:#6e521b}
-.top{max-width:720px;margin:0 auto}
-.muted{color:#7d745b;font-size:14px}
-input{font:inherit;padding:10px 12px;border:1px solid #c8b97f;border-radius:8px;width:100%;max-width:300px}
-button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #a07a2c;background:#fffefa;color:#4a3a16;cursor:pointer}
-button.pri{background:#a07a2c;color:#fff}
-.resumo{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.resumo span{background:#fff;border:1px solid #e1d6b0;border-radius:999px;padding:4px 12px;font-size:14px}
-.linha{display:grid;grid-template-columns:50px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #e8dfc0;border-radius:10px;padding:8px 10px;margin-bottom:6px}
-.linha b{font-size:17px}
-.nm{font-weight:600}
-.st{font-size:13px;color:#7d745b}
-.linha.reservada{background:#fff6dc;border-color:#e0b64a}
-.linha.paga{background:#e3f2dc;border-color:#6aa65a}
-.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.btns button.on{background:#4a3a16;color:#fff}
-#msg{color:#8a3b1e;min-height:20px}
-@media(max-width:520px){.linha{grid-template-columns:1fr}.btns{justify-content:flex-start}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.serif{font-family:Georgia,"Times New Roman",serif}
+header{background:linear-gradient(135deg,#8c6a22,#cfa94f 55%,#a07a2c);color:#fffdf6;padding:22px 16px 64px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+header h1{margin:0;font:600 28px/1.15 Georgia,serif;letter-spacing:.01em}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+main{margin-top:-44px;padding-bottom:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(120,90,30,.12)}
+.login{max-width:380px;margin:30px auto 0;padding:26px 22px;text-align:center}
+.login h2{margin:0 0 6px;font:600 24px Georgia,serif;color:var(--gold)}
+.login p{margin:0 0 16px;color:var(--muted);font-size:14px}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(207,169,79,.25)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--gold);background:#fff;color:#6e521b;padding:10px 16px;font-weight:600}
+button:hover{background:#fbf3de}
+button.pri{background:var(--gold);color:#fff;border-color:var(--gold)}
+button.pri:hover{filter:brightness(1.07);background:var(--gold)}
+button.perigo{border-color:#c9876f;color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.msg{min-height:22px;margin:12px 0 0;font-size:14px;color:var(--red);text-align:center}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px}
+.stat{padding:12px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);text-align:center}
+.stat b{display:block;font:600 24px/1.1 Georgia,serif;color:var(--ink)}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat.r b{color:var(--amber)}.stat.p b{color:var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 4px}
+.tools input{flex:1 1 180px;max-width:320px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:999px;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--muted)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.sp{flex:1}
+h2.sec{margin:26px 0 10px;font:600 24px Georgia,serif;color:var(--gold)}
+h2.sec small{font:500 14px system-ui;color:var(--muted);margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mesa{position:relative;text-align:left;padding:14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:118px;font-weight:400;color:var(--ink)}
+.mesa:hover{border-color:var(--gold);background:#fffaf0}
+.mesa .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mesa .num{font:600 26px/1 Georgia,serif;color:var(--ink)}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.03em}
+.mesa.livre{border-style:dashed;background:transparent}
+.mesa.livre .badge{background:#eee8d6;color:var(--muted)}
+.mesa.reservada{border-color:#e0b64a;background:#fffaf0}
+.mesa.reservada .badge{background:var(--amberbg);color:var(--amber)}
+.mesa.paga{border-color:#8cc47f;background:#f6fbf3}
+.mesa.paga .badge{background:var(--greenbg);color:var(--green)}
+.mesa .nome{font-weight:600;font-size:16px;word-break:break-word}
+.mesa .sub{font-size:13px;color:var(--muted)}
+.bar{height:7px;border-radius:99px;background:#eee8d6;overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--green));border-radius:99px}
+.vazio{padding:30px;text-align:center;color:var(--muted)}
+/* folha de edição */
+.fundo{position:fixed;inset:0;background:rgba(40,30,10,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.fundo[hidden]{display:none}
+.folha{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media(min-width:640px){.fundo{align-items:center}.folha{border-radius:22px}}
+.folha h3{margin:0 0 2px;font:600 26px Georgia,serif;color:var(--gold)}
+.folha .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.folha label{display:block;margin:12px 0 6px;font-size:13px;font-weight:600;color:#6e521b;text-transform:uppercase;letter-spacing:.06em}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:11px 8px}
+.seg button.on{background:var(--gold);color:#fff}
+.rapido{display:flex;gap:8px;margin-top:8px}
+.rapido button{flex:1;padding:9px 6px;font-size:14px}
+.acoes{display:flex;gap:10px;margin-top:20px}
+.acoes .pri{flex:1}
+.resumo-v{margin-top:8px;font-size:14px;color:var(--muted)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stat:last-child{grid-column:span 2}header h1{font-size:24px}}
 </style>
 </head>
 <body>
-<div class="top">
-  <h1>Painel de mesas · Réveillon</h1>
-  <p class="muted">Quando alguém toca em "Reservar no WhatsApp", a mesa aparece aqui como <b>Reservada</b>. Depois do Pix, toque em <b>Sinal R$ 175</b> ou <b>Quitada R$ 350</b> (ou informe outro valor). Para liberar a mesa, toque em <b>Livre</b>.</p>
-  <div id="login">
-    <input id="senha" type="password" placeholder="Senha do painel" autocomplete="current-password">
-    <button class="pri" id="entrar">Entrar</button>
+<header>
+  <div class="wrap">
+    <h1>Painel de mesas</h1>
+    <p>Réveillon no Rancho Fortaleza · 31/12/2026</p>
   </div>
-  <p id="msg" role="status"></p>
+</header>
+<main class="wrap">
+  <section class="card login" id="login">
+    <h2>Entrar</h2>
+    <p>Digite a senha do painel.</p>
+    <input id="senha" type="password" inputmode="numeric" placeholder="Senha" autocomplete="current-password">
+    <div style="height:12px"></div>
+    <button class="pri" id="entrar" style="width:100%">Entrar</button>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
   <div id="painel" hidden>
-    <div class="resumo" id="resumo"></div>
-    <button class="pri" id="baixar">Baixar planilha (Excel)</button> <button id="atualizar">Atualizar agora</button> <button id="sair">Sair</button>
-    <h2>Pavilhão</h2><div id="lp"></div>
-    <h2>Quiosque</h2><div id="lq"></div>
+    <section class="card stats" id="stats"></section>
+    <div class="tools">
+      <input id="busca" type="search" placeholder="Buscar por nome ou mesa">
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="todas">Todas</button>
+        <button class="chip" data-f="reservada">Reservadas</button>
+        <button class="chip" data-f="paga">Pagas</button>
+        <button class="chip" data-f="livre">Livres</button>
+      </div>
+      <span class="sp"></span>
+      <button class="pri" id="baixar">Baixar planilha</button>
+      <button id="atualizar">Atualizar</button>
+      <button id="sair">Sair</button>
+    </div>
+    <p class="msg" id="msg2" role="status" style="text-align:left"></p>
+    <h2 class="sec">Pavilhão <small id="cnt-p"></small></h2>
+    <div class="grid" id="gp"></div>
+    <h2 class="sec">Quiosque <small id="cnt-q"></small></h2>
+    <div class="grid" id="gq"></div>
+  </div>
+</main>
+
+<div class="fundo" id="fundo" hidden>
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="f-t">
+    <h3 id="f-t">Mesa</h3>
+    <div class="sub" id="f-sub"></div>
+    <label for="f-nome">Nome</label>
+    <input id="f-nome" type="text" maxlength="60" placeholder="Quem reservou">
+    <label>Situação</label>
+    <div class="seg" id="f-seg">
+      <button type="button" data-s="reservada">Reservada</button>
+      <button type="button" data-s="paga">Paga</button>
+    </div>
+    <label for="f-valor">Valor já pago (R$)</label>
+    <input id="f-valor" type="text" inputmode="decimal" placeholder="0">
+    <div class="rapido">
+      <button type="button" data-v="0">Nada</button>
+      <button type="button" data-v="175">Sinal 175</button>
+      <button type="button" data-v="350">Quitada 350</button>
+    </div>
+    <div class="resumo-v" id="f-falta"></div>
+    <label for="f-obs">Observação</label>
+    <input id="f-obs" type="text" maxlength="200" placeholder="Ex.: Pix do João">
+    <p class="msg" id="f-msg" role="status"></p>
+    <div class="acoes">
+      <button type="button" id="f-cancel">Cancelar</button>
+      <button type="button" class="perigo" id="f-livre">Liberar mesa</button>
+      <button type="button" class="pri" id="f-salvar">Salvar</button>
+    </div>
   </div>
 </div>
+
 <script>
 (function(){
   var SB = "https://dbmiekmtcelowppadkvn.supabase.co/rest/v1/rpc/", K = "sb_publishable_885hftnlNobq-eJtm8wG1g_5HVCnqTJ";
-  var VALOR = 350, SINAL = 175;
-  var senha = sessionStorage.getItem("ps") || "", dados = {};
+  var VALOR = 350;
+  var senha = sessionStorage.getItem("ps") || "", dados = {}, filtro = "todas", editando = null, status = "reservada";
   var $ = function(i){ return document.getElementById(i); };
+  var ids = []; for(var i=1;i<=29;i++) ids.push("P"+i); for(var j=1;j<=9;j++) ids.push("Q"+j);
+  function brl(n){ return "R$ " + Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function area(id){ return id.charAt(0)==="P" ? "Pavilhão" : "Quiosque"; }
+  function rot(id){ return area(id) + " " + id.slice(1); }
+  function hora(t){ try{ return new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
   function rpc(fn, body){
     return fetch(SB+fn, {method:"POST", headers:{"apikey":K,"Content-Type":"application/json"}, body:JSON.stringify(body)})
       .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.message || "erro"); return j; }); });
   }
-  var ids = []; for(var i=1;i<=29;i++) ids.push("P"+i); for(var j=1;j<=9;j++) ids.push("Q"+j);
-  function area(id){ return id.charAt(0)==="P" ? "Pavilhão" : "Quiosque"; }
-  function brl(n){ return "R$ " + Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function hora(t){ try{ return new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
-  function salvar(id, st, nome, valor, obs){
-    return rpc("admin_salvar", {p_senha:senha, p_mesa:id, p_status:st, p_nome:nome, p_valor:valor, p_obs:obs}).then(carrega).catch(function(e){ $("msg").textContent = e.message; });
-  }
+  function erroTxt(e){ return e==="senha" ? "Senha incorreta." : e==="bloqueado" ? "Muitas tentativas erradas. Aguarde 10 minutos e tente de novo." : "Não foi possível concluir (" + e + ")."; }
+  function sair(msg){ senha = ""; sessionStorage.removeItem("ps"); $("login").hidden = false; $("painel").hidden = true; $("msg").textContent = msg || ""; }
+
   function carrega(){
-    if(!senha) return;
-    rpc("admin_listar", {p_senha: senha}).then(function(rows){
-      $("login").hidden = true; $("painel").hidden = false; $("msg").textContent = "";
-      dados = {}; rows.forEach(function(r){ dados[r.id] = r; });
-      var nr = rows.filter(function(r){ return r.status==="reservada"; }).length, np = rows.length - nr;
-      var rec = rows.reduce(function(t,r){ return t + Number(r.valor_pago||0); }, 0);
-      var rec_total = rows.length * VALOR;
-      $("resumo").innerHTML = "<span>Reservadas: <b>"+nr+"</b></span><span>Pagas: <b>"+np+"</b></span><span>Livres: <b>"+(ids.length-rows.length)+"</b></span><span>Recebido: <b>"+brl(rec)+"</b></span><span>A receber: <b>"+brl(Math.max(rec_total-rec,0))+"</b></span>";
-      ["P","Q"].forEach(function(t){
-        var box = $(t==="P" ? "lp" : "lq"); box.innerHTML = "";
-        ids.filter(function(id){ return id.charAt(0)===t; }).forEach(function(id){
-          var r = dados[id], st = r ? r.status : "livre";
-          var d = document.createElement("div"); d.className = "linha " + st;
-          if(st==="livre"){
-            d.innerHTML = "<b>"+id+"</b><span class='st'>Livre</span><div class='btns'></div>";
-            var b0 = document.createElement("button"); b0.textContent = "Reservar manualmente";
-            b0.addEventListener("click", function(){ var n = prompt("Nome de quem reservou a mesa "+id+":"); if(n && n.trim()) salvar(id,"reservada",n.trim(),0,""); });
-            d.querySelector(".btns").appendChild(b0);
-          } else {
-            var falta = Math.max(VALOR - Number(r.valor_pago||0), 0);
-            d.innerHTML = "<b>"+id+"</b><div><div class='nm'></div><div class='st'></div></div><div class='btns'></div>";
-            d.querySelector(".nm").textContent = (r.nome || "(sem nome)");
-            d.querySelector(".st").textContent = (st==="paga" ? "Paga" : "Reservada") + " · " + hora(r.criado_em) + " · pago " + brl(r.valor_pago) + " · falta " + brl(falta) + (r.obs ? " · " + r.obs : "");
-            var bt = d.querySelector(".btns");
-            function btn(txt, on, fn){ var b = document.createElement("button"); b.textContent = txt; if(on) b.className = "on"; b.addEventListener("click", fn); bt.appendChild(b); }
-            btn("Reservada", st==="reservada", function(){ salvar(id,"reservada",r.nome,r.valor_pago,r.obs); });
-            btn("Sinal "+brl(SINAL), false, function(){ salvar(id,"paga",r.nome,SINAL,r.obs); });
-            btn("Quitada "+brl(VALOR), false, function(){ salvar(id,"paga",r.nome,VALOR,r.obs); });
-            btn("Outro valor…", false, function(){ var v = prompt("Quanto já foi pago da mesa "+id+"? (só números, ex.: 175)", String(r.valor_pago||0)); if(v===null) return; var n = Number(String(v).replace(",",".")); if(isNaN(n)||n<0) return; salvar(id, n>0 ? "paga" : "reservada", r.nome, n, r.obs); });
-            btn("Nome/obs…", false, function(){ var n = prompt("Nome:", r.nome||""); if(n===null) return; var o = prompt("Observação (ex.: Pix do João, fiado):", r.obs||""); if(o===null) return; salvar(id,st,n.trim(),r.valor_pago,o.trim()); });
-            btn("Livre", false, function(){ if(confirm("Liberar a mesa "+id+"? O nome e o valor serão apagados.")) salvar(id,"livre","",0,""); });
-          }
-          box.appendChild(d);
-        });
+    if(!senha) return Promise.resolve();
+    return rpc("admin_listar", {p_senha: senha}).then(function(r){
+      if(r.erro){ sair(erroTxt(r.erro)); return; }
+      $("login").hidden = true; $("painel").hidden = false; $("msg").textContent = ""; $("msg2").textContent = "";
+      dados = {}; r.rows.forEach(function(x){ dados[x.id] = x; });
+      desenha();
+    }).catch(function(e){ if(!$("painel").hidden) $("msg2").textContent = "Sem conexão. Tente atualizar."; else $("msg").textContent = "Sem conexão com o banco. Tente de novo."; });
+  }
+
+  function stats(){
+    var rs = ids.filter(function(id){ return dados[id] && dados[id].status==="reservada"; }).length;
+    var ps = ids.filter(function(id){ return dados[id] && dados[id].status==="paga"; }).length;
+    var rec = ids.reduce(function(t,id){ return t + (dados[id] ? Number(dados[id].valor_pago||0) : 0); }, 0);
+    var ocupadas = rs + ps, aReceber = Math.max(ocupadas*VALOR - rec, 0);
+    $("stats").innerHTML =
+      '<div class="stat r"><b>'+rs+'</b><span>Reservadas</span></div>'+
+      '<div class="stat p"><b>'+ps+'</b><span>Pagas</span></div>'+
+      '<div class="stat"><b>'+(ids.length-ocupadas)+'</b><span>Livres</span></div>'+
+      '<div class="stat p"><b>'+brl(rec)+'</b><span>Recebido</span></div>'+
+      '<div class="stat r"><b>'+brl(aReceber)+'</b><span>A receber</span></div>';
+  }
+
+  function desenha(){
+    stats();
+    var q = $("busca").value.trim().toLowerCase(), n = {P:0,Q:0};
+    ["P","Q"].forEach(function(t){
+      var box = $(t==="P" ? "gp" : "gq"); box.innerHTML = "";
+      ids.filter(function(id){ return id.charAt(0)===t; }).forEach(function(id){
+        var r = dados[id], st = r ? r.status : "livre";
+        if(filtro!=="todas" && st!==filtro) return;
+        if(q && !((r && (r.nome||"").toLowerCase().indexOf(q)>-1) || rot(id).toLowerCase().indexOf(q)>-1 || id.toLowerCase()===q)) return;
+        n[t]++;
+        var b = document.createElement("button"); b.type = "button"; b.className = "mesa " + st;
+        var top = document.createElement("div"); top.className = "top";
+        var num = document.createElement("span"); num.className = "num"; num.textContent = id;
+        var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = st==="livre" ? "Livre" : st==="paga" ? "Paga" : "Reservada";
+        top.appendChild(num); top.appendChild(bd); b.appendChild(top);
+        if(r){
+          var nm = document.createElement("div"); nm.className = "nome"; nm.textContent = r.nome || "(sem nome)"; b.appendChild(nm);
+          var sb = document.createElement("div"); sb.className = "sub";
+          var pago = Number(r.valor_pago||0);
+          sb.textContent = "Pago " + brl(pago) + " · falta " + brl(Math.max(VALOR-pago,0)) + " · " + hora(r.criado_em) + (r.obs ? " · " + r.obs : "");
+          b.appendChild(sb);
+          var br = document.createElement("div"); br.className = "bar"; var bi = document.createElement("i"); bi.style.width = Math.min(100, Math.round(pago/VALOR*100)) + "%"; br.appendChild(bi); b.appendChild(br);
+        } else {
+          var sb2 = document.createElement("div"); sb2.className = "sub"; sb2.textContent = "Toque para reservar manualmente"; b.appendChild(sb2);
+        }
+        b.addEventListener("click", function(){ abre(id); });
+        box.appendChild(b);
       });
-    }).catch(function(e){
-      $("msg").textContent = /senha/.test(e.message) ? "Senha incorreta." : "Erro: " + e.message;
-      if(/senha/.test(e.message)){ senha = ""; sessionStorage.removeItem("ps"); $("login").hidden = false; $("painel").hidden = true; }
+      if(!n[t]) box.innerHTML = '<div class="vazio">Nenhuma mesa aqui.</div>';
+      $(t==="P" ? "cnt-p" : "cnt-q").textContent = n[t] + " mesa" + (n[t]===1?"":"s");
     });
   }
-  function csvCel(v){ v = String(v==null?"":v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
-  $("baixar").addEventListener("click", function(){
-    var linhas = [["Mesa","Área","Situação","Nome","Valor da mesa","Pago","Falta","Reservada em","Observação"]];
+
+  function setStatus(s){ status = s; document.querySelectorAll("#f-seg button").forEach(function(b){ b.classList.toggle("on", b.dataset.s===s); }); }
+  function falta(){ var v = num($("f-valor").value); $("f-falta").textContent = "Mesa " + brl(VALOR) + " · falta " + brl(Math.max(VALOR-v,0)); }
+  function num(t){ var n = Number(String(t||"0").replace(/[^0-9,.]/g,"").replace(",",".")); return isNaN(n)||n<0 ? 0 : n; }
+  function abre(id){
+    editando = id; var r = dados[id];
+    $("f-t").textContent = id; $("f-sub").textContent = rot(id) + " · 4 lugares" + (r ? " · reservada em " + hora(r.criado_em) : " · livre");
+    $("f-nome").value = r ? (r.nome||"") : ""; $("f-valor").value = r ? String(r.valor_pago||0).replace(".",",") : "0"; $("f-obs").value = r ? (r.obs||"") : "";
+    setStatus(r ? r.status : "reservada"); $("f-livre").hidden = !r; $("f-msg").textContent = ""; falta();
+    $("fundo").hidden = false; document.body.style.overflow = "hidden"; $("f-nome").focus();
+  }
+  function fecha(){ $("fundo").hidden = true; document.body.style.overflow = ""; editando = null; }
+  function envia(st){
+    var v = num($("f-valor").value), nome = $("f-nome").value.trim();
+    if(st!=="livre" && nome.length < 2){ $("f-msg").textContent = "Escreva o nome de quem reservou."; $("f-nome").focus(); return; }
+    $("f-salvar").disabled = true; $("f-livre").disabled = true;
+    rpc("admin_salvar", {p_senha:senha, p_mesa:editando, p_status:st, p_nome:nome, p_valor:v, p_obs:$("f-obs").value.trim()}).then(function(r){
+      $("f-salvar").disabled = false; $("f-livre").disabled = false;
+      if(r.erro){ if(r.erro==="senha"||r.erro==="bloqueado"){ fecha(); sair(erroTxt(r.erro)); } else $("f-msg").textContent = erroTxt(r.erro); return; }
+      fecha(); carrega();
+    }).catch(function(){ $("f-salvar").disabled = false; $("f-livre").disabled = false; $("f-msg").textContent = "Sem conexão. Tente de novo."; });
+  }
+  $("f-seg").addEventListener("click", function(e){ var b = e.target.closest("button"); if(b) setStatus(b.dataset.s); });
+  document.querySelector(".rapido").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; $("f-valor").value = b.dataset.v; setStatus(Number(b.dataset.v)>0 ? "paga" : "reservada"); falta(); });
+  $("f-valor").addEventListener("input", falta);
+  $("f-cancel").addEventListener("click", fecha);
+  $("fundo").addEventListener("click", function(e){ if(e.target===$("fundo")) fecha(); });
+  addEventListener("keydown", function(e){ if(e.key==="Escape" && !$("fundo").hidden) fecha(); });
+  $("f-salvar").addEventListener("click", function(){ envia(status); });
+  $("f-livre").addEventListener("click", function(){ if($("f-livre").dataset.c==="1"){ $("f-livre").dataset.c=""; envia("livre"); } else { $("f-livre").dataset.c="1"; $("f-livre").textContent="Confirmar: liberar"; setTimeout(function(){ $("f-livre").dataset.c=""; $("f-livre").textContent="Liberar mesa"; }, 4000); } });
+
+  $("chips").addEventListener("click", function(e){ var b = e.target.closest(".chip"); if(!b) return; filtro = b.dataset.f; document.querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("on", c===b); }); desenha(); });
+  $("busca").addEventListener("input", desenha);
+
+/* ===== Gerador de planilha .xlsx (sem bibliotecas) ===== */
+function xlsxBytes(L){ // L: {titulo, sub, resumo:[[rotulo,valor,tipo]], cab:[...], linhas:[{cels:[...], situ:'livre|reservada|paga'}], total:{...}}
+  var enc = new TextEncoder();
+  function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,""); }
+  function col(i){ return String.fromCharCode(65+i); }
+  function s(ref, txt, st){ return '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+esc(txt)+'</t></is></c>'; }
+  function n(ref, v, st){ return '<c r="'+ref+'" s="'+st+'"><v>'+Number(v||0)+'</v></c>'; }
+  function f(ref, fm, v, st){ return '<c r="'+ref+'" s="'+st+'"><f>'+fm+'</f><v>'+Number(v||0)+'</v></c>'; }
+  function e(ref, st){ return '<c r="'+ref+'" s="'+st+'"/>'; }
+  var NC = L.cab.length, ult = col(NC-1), rows = [], merges = [];
+  // estilos (índices em styles.xml): 1 título, 2 subtítulo, 3 cabeçalho, 4/5 texto, 6/7 dinheiro, 8/9/10 situação,
+  // 11 rótulo resumo, 12 resumo dinheiro, 13 resumo inteiro, 14/15 mesa (centro), 16 total rótulo, 17 total dinheiro, 18 espaço
+  rows.push('<row r="1" ht="34" customHeight="1">'+s("A1",L.titulo,1)+'</row>'); merges.push("A1:"+ult+"1");
+  rows.push('<row r="2" ht="20" customHeight="1">'+s("A2",L.sub,2)+'</row>'); merges.push("A2:"+ult+"2");
+  var r = 4;
+  L.resumo.forEach(function(x){
+    var a = "A"+r, b = "C"+r;
+    rows.push('<row r="'+r+'" ht="22" customHeight="1">'+s(a,x[0],11)+e("B"+r,11)+(x[2]==="m" ? n(b,x[1],12) : n(b,x[1],13))+'</row>');
+    merges.push("A"+r+":B"+r); r++;
+  });
+  r++; var hdr = r;
+  rows.push('<row r="'+hdr+'" ht="26" customHeight="1">'+L.cab.map(function(c,i){ return s(col(i)+hdr, c, 3); }).join("")+'</row>');
+  var first = hdr+1;
+  L.linhas.forEach(function(l, k){
+    var rr = hdr+1+k, z = k%2===1, c = l.cels, st = {livre:8,reservada:9,paga:10}[l.situ];
+    var tx = z ? 5 : 4, mo = z ? 7 : 6, me = z ? 15 : 14;
+    rows.push('<row r="'+rr+'" ht="21" customHeight="1">'+
+      s("A"+rr,c[0],me)+s("B"+rr,c[1],tx)+s("C"+rr,c[2],st)+s("D"+rr,c[3],tx)+
+      n("E"+rr,c[4],mo)+n("F"+rr,c[5],mo)+f("G"+rr,"MAX(E"+rr+"-F"+rr+",0)",Math.max(c[4]-c[5],0),mo)+
+      s("H"+rr,c[6],tx)+s("I"+rr,c[7],tx)+'</row>');
+  });
+  var last = hdr + L.linhas.length, tr = last+1;
+  rows.push('<row r="'+tr+'" ht="24" customHeight="1">'+s("A"+tr,"TOTAL",16)+e("B"+tr,16)+e("C"+tr,16)+e("D"+tr,16)+
+    f("E"+tr,"SUM(E"+first+":E"+last+")",L.total.valor,17)+f("F"+tr,"SUM(F"+first+":F"+last+")",L.total.pago,17)+f("G"+tr,"SUM(G"+first+":G"+last+")",L.total.falta,17)+e("H"+tr,16)+e("I"+tr,16)+'</row>');
+  merges.push("A"+tr+":D"+tr);
+  var widths = [9,13,16,30,16,16,16,18,34];
+  var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="'+hdr+'" topLeftCell="A'+(hdr+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+
+    widths.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join("")+'</cols><sheetData>'+rows.join("")+'</sheetData><autoFilter ref="A'+hdr+':'+ult+last+'"/><mergeCells count="'+merges.length+'">'+merges.map(function(m){ return '<mergeCell ref="'+m+'"/>'; }).join("")+'</mergeCells><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  function fill(rgb){ return '<fill><patternFill patternType="solid"><fgColor rgb="FF'+rgb+'"/><bgColor indexed="64"/></patternFill></fill>'; }
+  var bd = '<border><left style="thin"><color rgb="FFE6DBB8"/></left><right style="thin"><color rgb="FFE6DBB8"/></right><top style="thin"><color rgb="FFE6DBB8"/></top><bottom style="thin"><color rgb="FFE6DBB8"/></bottom><diagonal/></border>';
+  function xf(font, fil, bor, num, h){ return '<xf numFmtId="'+num+'" fontId="'+font+'" fillId="'+fil+'" borderId="'+bor+'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"'+(h?' horizontal="'+h+'"':'')+(h==="left"?' indent="1"':'')+'/></xf>'; }
+  // fontes: 0 normal, 1 branca negrito, 2 título Georgia dourado, 3 negrito, 4 subtítulo itálico, 5 verde negrito, 6 âmbar negrito, 7 cinza negrito
+  // fills: 0 nenhum, 1 gray125, 2 dourado, 3 creme, 4 âmbar claro, 5 verde claro, 6 cinza, 7 dourado claro, 8 dourado escuro
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00"/></numFmts>'+
+    '<fonts count="8"><font><sz val="11"/><color rgb="FF2F2616"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFDF6"/><name val="Calibri"/></font><font><b/><sz val="20"/><color rgb="FF8C6A22"/><name val="Georgia"/></font><font><b/><sz val="11"/><color rgb="FF2F2616"/><name val="Calibri"/></font><font><i/><sz val="11"/><color rgb="FF7D745B"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF2F7A3A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A6A10"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF7D745B"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="9"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+fill("A07A2C")+fill("FAF6EC")+fill("FFF3D1")+fill("E5F3DF")+fill("EEE8D6")+fill("F3E6BF")+fill("8C6A22")+'</fills>'+
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+bd+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="18">'+
+    xf(0,0,0,0)+                    /*0*/
+    xf(2,0,0,0,"left")+             /*1 título*/
+    xf(4,0,0,0,"left")+             /*2 subtítulo*/
+    xf(1,2,1,0,"center")+           /*3 cabeçalho*/
+    xf(0,0,1,0,"left")+             /*4 texto*/
+    xf(0,3,1,0,"left")+             /*5 texto zebra*/
+    xf(0,0,1,164,"right")+          /*6 dinheiro*/
+    xf(0,3,1,164,"right")+          /*7 dinheiro zebra*/
+    xf(7,6,1,0,"center")+           /*8 livre*/
+    xf(6,4,1,0,"center")+           /*9 reservada*/
+    xf(5,5,1,0,"center")+           /*10 paga*/
+    xf(3,7,1,0,"left")+             /*11 rótulo resumo*/
+    xf(3,7,1,164,"right")+          /*12 resumo dinheiro*/
+    xf(3,7,1,1,"right")+            /*13 resumo inteiro*/
+    xf(3,0,1,0,"center")+           /*14 mesa*/
+    xf(3,3,1,0,"center")+           /*15 mesa zebra*/
+    xf(1,8,1,0,"left")+             /*16 total rótulo*/
+    xf(1,8,1,164,"right")+          /*17 total dinheiro*/
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Mesas" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Mesas!$A$'+hdr+':$'+ult+'$'+last+'</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">Mesas!$'+hdr+':$'+hdr+'</definedName></definedNames></workbook>';
+  var wbrels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  var files = [["[Content_Types].xml",ct],["_rels/.rels",rels],["xl/workbook.xml",wb],["xl/_rels/workbook.xml.rels",wbrels],["xl/styles.xml",styles],["xl/worksheets/sheet1.xml",sheet]];
+  // ZIP sem compressão
+  var T = []; for(var i=0;i<256;i++){ var c=i; for(var k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; T[i]=c>>>0; }
+  function crc(b){ var c=0xFFFFFFFF; for(var i=0;i<b.length;i++) c = T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+  var parts = [], central = [], off = 0;
+  files.forEach(function(fl){
+    var nm = enc.encode(fl[0]), data = enc.encode(fl[1]), cr = crc(data);
+    var h = new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,0,true); h.setUint16(12,0x21,true); h.setUint32(14,cr,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    var c = new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,0,true); c.setUint16(14,0x21,true); c.setUint32(16,cr,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  });
+  var cs = 0; central.forEach(function(p){ cs += p.length; });
+  var ec = new DataView(new ArrayBuffer(22)); ec.setUint32(0,0x06054b50,true); ec.setUint16(8,files.length,true); ec.setUint16(10,files.length,true); ec.setUint32(12,cs,true); ec.setUint32(16,off,true);
+  var all = parts.concat(central, [new Uint8Array(ec.buffer)]), tot = 0; all.forEach(function(p){ tot += p.length; });
+  var out = new Uint8Array(tot), o = 0; all.forEach(function(p){ out.set(p, o); o += p.length; });
+  return out;
+}
+/* ===== fim do gerador ===== */
+
+  function planilha(){
+    var linhas = [], rs = 0, ps = 0, rec = 0;
     ids.forEach(function(id){
       var r = dados[id];
-      if(!r){ linhas.push([id, area(id), "Livre", "", VALOR, 0, VALOR, "", ""]); return; }
-      var pago = Number(r.valor_pago||0), falta = Math.max(VALOR-pago,0);
-      linhas.push([id, area(id), r.status==="paga" ? (falta>0 ? "Sinal pago" : "Quitada") : "Reservada", r.nome||"", VALOR, pago, falta, hora(r.criado_em), r.obs||""]);
+      if(!r){ linhas.push({situ:"livre", cels:[id, area(id), "Livre", "", VALOR, 0, "", ""]}); return; }
+      var pago = Number(r.valor_pago||0), quit = pago >= VALOR;
+      if(r.status==="paga") ps++; else rs++; rec += pago;
+      linhas.push({situ:r.status, cels:[id, area(id), r.status==="paga" ? (quit ? "Quitada" : "Sinal pago") : "Reservada", r.nome||"", VALOR, pago, hora(r.criado_em), r.obs||""]});
     });
-    var txt = "\ufeff" + linhas.map(function(l){ return l.map(function(c){ return csvCel(typeof c==="number" ? String(c).replace(".",",") : c); }).join(";"); }).join("\r\n");
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
-    a.download = "mesas-reveillon.csv"; document.body.appendChild(a); a.click(); a.remove();
-  });
-  $("entrar").addEventListener("click", function(){ senha = $("senha").value; sessionStorage.setItem("ps", senha); carrega(); });
+    var oc = rs + ps, agora = new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    var bytes = xlsxBytes({
+      titulo:"Réveillon no Rancho Fortaleza · Mesas",
+      sub:"31/12/2026 · Lagoa da Confusão, TO · gerado em " + agora,
+      resumo:[["Mesas reservadas (aguardando Pix)", rs, "i"],["Mesas pagas (sinal ou quitadas)", ps, "i"],["Mesas livres", ids.length-oc, "i"],["Total recebido", rec, "m"],["Total a receber das mesas reservadas", Math.max(oc*VALOR-rec,0), "m"]],
+      cab:["Mesa","Área","Situação","Nome","Valor da mesa","Pago","Falta","Reservada em","Observação"],
+      linhas:linhas, total:{valor:ids.length*VALOR, pago:rec, falta:Math.max(ids.length*VALOR-rec,0)}
+    });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    a.download = "mesas-reveillon.xlsx"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("baixar").addEventListener("click", planilha);
+  $("entrar").addEventListener("click", function(){ senha = $("senha").value.trim(); if(!senha) return; sessionStorage.setItem("ps", senha); $("senha").value = ""; carrega(); });
   $("senha").addEventListener("keydown", function(e){ if(e.key==="Enter") $("entrar").click(); });
   $("atualizar").addEventListener("click", carrega);
-  $("sair").addEventListener("click", function(){ sessionStorage.removeItem("ps"); location.reload(); });
+  $("sair").addEventListener("click", function(){ sair(""); });
   if(senha) carrega();
-  setInterval(function(){ if(!document.hidden) carrega(); }, 30000);
+  setInterval(function(){ if(!document.hidden && $("fundo").hidden) carrega(); }, 30000);
 })();
 </script>
 </body>
