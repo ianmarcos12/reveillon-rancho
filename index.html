@@ -222,7 +222,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 @media (min-width:1000px){
   body{background-image:radial-gradient(ellipse 70% 60% at 50% 0%,var(--glow),transparent 72%)}
   .page{max-width:1180px;padding:0 40px 72px;display:grid;grid-template-columns:1fr 1fr;gap:34px;
-    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "mesas mesas" "prog prog" "rsvp rsvp" "foot foot"}
+    grid-template-areas:"hero hero" "gal gal" "local det" "local val" "prog prog" "mesas mesas" "foot foot"}
   .page>*{margin-top:0}
   .hero{grid-area:hero;padding:48px 0 72px}
   .kicker{font-size:15px;margin-bottom:20px}
@@ -452,12 +452,6 @@ body.trava{overflow:hidden}
     </div>
   </section>
 
-  <section class="mesas" id="mesas">
-    <h2>Escolha sua mesa</h2>
-    <p class="muted">Mesas com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
-    <button type="button" class="btn abrir" id="abrir-mapa" aria-haspopup="dialog">Escolher minha mesa no mapa</button>
-  </section>
-
   <section class="prog" id="noite">
     <details>
     <summary>
@@ -490,28 +484,11 @@ body.trava{overflow:hidden}
       </details>
   </section>
 
-  <section class="rsvp">
-    <h2>Confirmar presença</h2>
-    <p class="muted">Preencha e toque no botão. O WhatsApp abre com a mensagem pronta.</p>
-    <div class="rsvp-row">
-      <div><label for="nome">Seu nome</label>
-    <input type="text" id="nome" autocomplete="name" placeholder="Ex.: Maria Silva"></div>
-    <div class="steps">
-      <div>
-        <label for="ad-v">Adultos</label>
-        <div class="stepper"><button type="button" data-t="ad" data-d="-1" aria-label="Menos um adulto">−</button><output id="ad-v">1</output><button type="button" data-t="ad" data-d="1" aria-label="Mais um adulto">+</button></div>
-      </div>
-      <div>
-        <label for="cr-v">Crianças</label>
-        <div class="stepper"><button type="button" data-t="cr" data-d="-1" aria-label="Menos uma criança">−</button><output id="cr-v">0</output><button type="button" data-t="cr" data-d="1" aria-label="Mais uma criança">+</button></div>
-      </div>
-    </div>
-    <div class="actions">
-      <a class="btn" id="wa" href="#" target="_blank" rel="noopener noreferrer">Confirmar no WhatsApp</a>
-    </div>
-    </div>
+  <section class="mesas" id="mesas">
+    <h2>Escolha sua mesa</h2>
+    <p class="muted">Mesas com 4 cadeiras, no pavilhão e no quiosque. Toque no botão para abrir o mapa, ver onde ficam o palco do cantor e o som e escolher a sua.</p>
+    <button type="button" class="btn abrir" id="abrir-mapa" aria-haspopup="dialog">Escolher minha mesa no mapa</button>
   </section>
-
   <footer>
     <div class="share"><p>Conhece alguém que vai gostar? Mande o convite.</p><button type="button" class="btn" id="btn-share">Compartilhar convite</button><p class="share-msg" id="share-msg" aria-live="polite"></p></div>
     Feliz 2027!
@@ -703,7 +680,7 @@ body.trava{overflow:hidden}
   var RESERVADAS = [];   // preenchido automaticamente pelo banco (Supabase)
   var ESTADO = {};       // id -> "reservada" | "paga"
   var SB = "https://dbmiekmtcelowppadkvn.supabase.co/rest/v1/rpc/", SBK = "sb_publishable_885hftnlNobq-eJtm8wG1g_5HVCnqTJ";
-  function rpc(fn, body){ return fetch(SB+fn, {method:"POST", headers:{"apikey":SBK,"Content-Type":"application/json"}, body:JSON.stringify(body||{})}).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); }); }
+  function rpc(fn, body){ return fetch(SB+fn, {method:"POST", headers:{"apikey":SBK,"Content-Type":"application/json"}, body:JSON.stringify(body||{})}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j && j.message) || ("http "+r.status)); return j; }); }); }
   var mesasSel = [];
   (function(){
     var NS = "http://www.w3.org/2000/svg";
@@ -775,7 +752,6 @@ body.trava{overflow:hidden}
         sel.innerHTML = "<strong>" + (n===1 ? "Mesa escolhida" : n + " mesas escolhidas") + "</strong>" + mesasSel.map(rotulo).join(", ") + " · " + (n*4) + " lugares";
         resBtn.removeAttribute("aria-disabled");
       }
-      if(typeof updWa === "function" && typeof nome !== "undefined") updWa();
     }
     function carrega(){
       return rpc("mesas_status").then(function(rows){
@@ -807,8 +783,8 @@ body.trava{overflow:hidden}
         }
         avisoEl.textContent = "Mesa reservada! Abrindo o WhatsApp…";
         window.location.href = urlWa(minhas, nomeRes);
-      }).catch(function(){
-        reservando = false; avisoEl.textContent = "Não consegui reservar agora. Verifique a internet e tente de novo.";
+      }).catch(function(e){
+        reservando = false; avisoEl.textContent = /limite/.test(String(e && e.message)) ? "Este aparelho já reservou o máximo de mesas por enquanto. Tente de novo mais tarde ou fale com a gente pelo WhatsApp." : "Não consegui reservar agora. Verifique a internet e tente de novo.";
       });
     });
     document.getElementById("mesa-nome").addEventListener("input", function(){ refresh(); });
@@ -880,28 +856,6 @@ body.trava{overflow:hidden}
       else { anima(false, function(){ det.open = false; busy = false; }); }
     });
   })();
-
-  // ---- Confirmação por WhatsApp ----
-  var qty = {ad:1, cr:0};
-  var nome = document.getElementById("nome"), wa = document.getElementById("wa");
-  function plural(n, um, varios){ return n + " " + (n===1?um:varios); }
-  function updWa(){
-    document.getElementById("ad-v").textContent = qty.ad;
-    document.getElementById("cr-v").textContent = qty.cr;
-    var who = nome.value.trim() || "um convidado";
-    var txt = "Olá! Aqui é " + who + ". Confirmo presença no Réveillon do Rancho Fortaleza: " +
-      plural(qty.ad,"adulto","adultos") + (qty.cr ? " e " + plural(qty.cr,"criança","crianças") : "") + "." +
-      (mesasSel.length ? " Mesa" + (mesasSel.length>1?"s":"") + " escolhida" + (mesasSel.length>1?"s":"") + ": " + mesasSel.map(function(id){ return (id.charAt(0)==="P"?"Pavilhão ":"Quiosque ") + id.slice(1); }).join(", ") + "." : "");
-    wa.href = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(txt);
-  }
-  document.querySelectorAll(".stepper button").forEach(function(b){
-    b.addEventListener("click", function(){
-      var t = b.dataset.t, min = t==="ad" ? 1 : 0;
-      qty[t] = Math.max(min, Math.min(30, qty[t] + Number(b.dataset.d)));
-      updWa();
-    });
-  });
-  nome.addEventListener("input", updWa); updWa();
 
   // ---- Fogos de artifício ----
   var cv = document.getElementById("fx"), ctx = cv.getContext("2d");
