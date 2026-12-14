@@ -168,6 +168,7 @@ body.dentro header .kick,body.dentro header p.sub,body.dentro header .orn{displa
         <button class="chip" data-f="livre">Livres</button>
       </div>
       <span class="sp"></span>
+      <span class="tempo" style="display:inline-flex;gap:6px;align-items:center;font-size:.85rem">Tempo para pagar (min) <input id="tempo" type="number" min="5" max="120" style="width:64px;padding:6px;border:1px solid #cfa94f;border-radius:8px"> <button id="tempo-ok">Salvar tempo</button></span>
       <button class="pri" id="baixar">Baixar planilha</button>
       <button id="atualizar">Atualizar</button>
       <button id="sair">Sair</button>
@@ -244,6 +245,7 @@ body.dentro header .kick,body.dentro header p.sub,body.dentro header .orn{displa
       if(r.erro){ sair(erroTxt(r.erro)); return; }
       $("login").hidden = true; $("painel").hidden = false; $("msg").textContent = ""; $("msg2").textContent = "";
       dados = {}; r.rows.forEach(function(x){ dados[x.id] = x; });
+      if(document.activeElement !== $("tempo") && r.minutos_pagamento) $("tempo").value = r.minutos_pagamento;
       document.body.className = "dentro"; desenha(); pintaMapa();
     }).catch(function(e){ if(!$("painel").hidden) $("msg2").textContent = "Sem conexão. Tente atualizar."; else $("msg").textContent = "Sem conexão com o banco. Tente de novo."; });
   }
@@ -286,7 +288,8 @@ body.dentro header .kick,body.dentro header p.sub,body.dentro header .orn{displa
           sb.textContent = "Pago " + brl(pago) + " · falta " + brl(Math.max(VALOR-pago,0)) + " · " + hora(r.criado_em) + (r.obs ? " · " + r.obs : "");
           b.appendChild(sb);
           var tg = document.createElement("div"); tg.className = "tags";
-          var t1 = document.createElement("span"); t1.className = "tag" + (r.status==="paga" ? " ok" : ""); t1.textContent = r.status==="paga" ? "✓ Pagou" : "Não pagou";
+          var t1 = document.createElement("span"); t1.className = "tag" + (r.status==="paga" ? " ok" : ""); var ate = r.segura_ate ? new Date(r.segura_ate) : null;
+          t1.textContent = r.status==="paga" ? "✓ Pagou" : (ate && ate > new Date() ? "⏳ Segurada até " + ate.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"America/Araguaina"}) : "Não pagou");
           var t2 = document.createElement("span"); t2.className = "tag" + (r.confirmada ? " ok" : ""); t2.textContent = r.confirmada ? "✓ Confirmou" : "Não confirmou";
           tg.appendChild(t1); tg.appendChild(t2); base.appendChild(tg);
           var br = document.createElement("div"); br.className = "bar"; var bi = document.createElement("i"); bi.style.width = Math.min(100, Math.round(pago/VALOR*100)) + "%"; br.appendChild(bi); base.appendChild(br);
@@ -501,6 +504,7 @@ function xlsxBytes(L){ // L: {titulo, sub, resumo:[[rotulo,valor,tipo]], cab:[..
   $("entrar").addEventListener("click", function(){ senha = $("senha").value.trim(); if(!senha) return; $("senha").value = ""; carrega(); });
   $("senha").addEventListener("keydown", function(e){ if(e.key==="Enter") $("entrar").click(); });
   $("atualizar").addEventListener("click", carrega);
+  $("tempo-ok").addEventListener("click", function(){ var m = parseInt($("tempo").value,10); if(!(m>=5 && m<=120)){ $("msg2").textContent = "Escolha entre 5 e 120 minutos."; return; } rpc("admin_tempo", {p_senha: senha, p_min: m}).then(function(r){ $("msg2").textContent = r.ok ? "Tempo para pagar: " + m + " minutos." : "Não consegui salvar o tempo."; }).catch(function(){ $("msg2").textContent = "Sem conexão."; }); });
   $("sair").addEventListener("click", function(){ sair(""); });
   var ocioso; function zera(){ clearTimeout(ocioso); ocioso = setTimeout(function(){ if(senha) sair("Sessão encerrada por inatividade. Digite a senha de novo."); }, 15*60*1000); }
   ["click","keydown","touchstart"].forEach(function(ev){ addEventListener(ev, zera, {passive:true}); }); zera();

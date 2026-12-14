@@ -310,6 +310,9 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .mesa.res rect{fill:#e9e4d6;stroke:#b0a68b;stroke-dasharray:3 2}
 .mesa.res circle{fill:#d3cbb4}
 .mesa.res text{fill:#7d745b;text-decoration:line-through}
+.mesa.pagando rect{fill:#fbf1cf;stroke:#a07a2c;stroke-dasharray:2 3;stroke-width:2}
+.mesa.pagando circle{fill:#e6d08a}
+.mesa.pagando text{fill:#6e521b;text-decoration:none}
 .mesa.paga rect{fill:#d8cfb4;stroke:#6e521b;stroke-dasharray:none;stroke-width:2}
 .mesa.paga circle{fill:#b9a56d}
 .mesa.paga text{fill:#4a3a16;text-decoration:none}
@@ -327,6 +330,9 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .leg i.r{background:#e9e4d6;border:1.5px dashed #b0a68b}
 .leg i.d{background:#3a3226;border-color:#3a3226}
 .leg i.p{background:rgba(207,169,79,.3)}
+.leg i.g{background:#fbf1cf;border:1.5px dashed #a07a2c}
+.mesas-erro{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fdecea;border:1px solid #e3a49c;color:#7a2a20;font-size:14px;line-height:1.4}
+.mesas-erro button{margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid #7a2a20;background:#fff;color:#7a2a20;font:600 13px var(--body);cursor:pointer}
 .reserva{margin-top:20px;padding:20px 18px 16px;border-radius:16px;background:#fffdf6;border:1px solid var(--line);box-shadow:0 8px 24px rgba(160,122,44,.12);text-align:left}
 .reserva[hidden]{display:none}
 .reserva .actions{margin-top:14px}
@@ -439,7 +445,7 @@ body.trava{overflow:hidden}
     <ul class="prices">
       <li><span>Valor da mesa<br><small class="muted">Comida inclusa · cada mesa acomoda 4 pessoas</small></span><b>R$ 350,00</b></li>
     </ul>
-    <p class="regra"><strong>Reserva com 50% antecipado</strong>Metade do valor (R$ 175,00) é paga antes, na reserva. O restante é pago no dia.</p>
+    <p class="regra"><strong>Reserva com 50% antecipado</strong>Metade do valor (R$ 175,00) é paga antes, na reserva, em até 20 minutos. O restante é pago no dia.</p>
     <p class="regra"><strong>Bebidas à venda no local</strong>Não é permitido levar bebida de fora.</p>
     <div class="pix">
       <div class="pix-head"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3.2" transform="rotate(45 12 12)" fill="none" stroke="#a07a2c" stroke-width="1.8"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1" transform="rotate(45 12 12)" fill="#a07a2c"/></svg><span>Pagamento via Pix</span></div>
@@ -516,8 +522,9 @@ body.trava{overflow:hidden}
       </div>
     </div>
     <ul class="leg" aria-label="Legenda">
-      <li><i></i>Livre</li><li><i class="s"></i>Escolhida por você</li><li><i class="r"></i>Reservada</li><li><i class="d"></i>Som e cantor</li>
+      <li><i></i>Livre</li><li><i class="s"></i>Escolhida por você</li><li><i class="g"></i>Em pagamento</li><li><i class="r"></i>Reservada</li><li><i class="d"></i>Som e cantor</li>
     </ul>
+    <p class="mesas-erro" id="mesas-erro" role="alert" hidden>Não consegui atualizar as mesas agora, então algumas podem já estar reservadas. <button type="button" id="mesas-retry">Tentar de novo</button></p>
   </div>
   <div class="bar"><span id="mm-sel" aria-live="polite"></span><button type="button" class="btn" id="mm-ok">Concluir</button></div>
 </div>
@@ -529,7 +536,7 @@ body.trava{overflow:hidden}
     <input id="mesa-nome" type="text" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" required>
     <div class="actions"><button type="button" class="btn" id="mesa-reservar" aria-disabled="true">Reservar</button></div>
     <p class="mesa-aviso" id="mesa-aviso" role="status" aria-live="polite"></p>
-    <p class="muted nota">A mesa só fica garantida depois do Pix.</p>
+    <p class="muted nota" id="nota-hold">Ao reservar, a mesa fica segurada por 20 minutos para você fazer o Pix. Se o pagamento não for feito nesse prazo, ela volta a ficar livre.</p>
     <button type="button" class="voltar" id="rv-voltar">← Trocar mesas no mapa</button>
   </div>
 </div>
@@ -678,7 +685,7 @@ body.trava{overflow:hidden}
   // ---- Mapa de mesas ----
   // Para marcar uma mesa como vendida/reservada, coloque o número aqui. Ex.: ["P3","Q2"]
   var RESERVADAS = [];   // preenchido automaticamente pelo banco (Supabase)
-  var ESTADO = {};       // id -> "reservada" | "paga"
+  var ESTADO = {};       // id -> "reservada" | "pagando" | "paga"
   var SB = "https://dbmiekmtcelowppadkvn.supabase.co/rest/v1/rpc/", SBK = "sb_publishable_885hftnlNobq-eJtm8wG1g_5HVCnqTJ";
   function rpc(fn, body){ return fetch(SB+fn, {method:"POST", headers:{"apikey":SBK,"Content-Type":"application/json"}, body:JSON.stringify(body||{})}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j && j.message) || ("http "+r.status)); return j; }); }); }
   var mesasSel = [];
@@ -738,10 +745,10 @@ body.trava{overflow:hidden}
       mesasSel = lista();
       document.querySelectorAll(".mesa").forEach(function(g){
         var id = g.getAttribute("data-id"), res = RESERVADAS.indexOf(id) > -1, on = mesasSel.indexOf(id) > -1;
-        g.classList.toggle("res", res); g.classList.toggle("paga", ESTADO[id]==="paga"); g.classList.toggle("sel", on);
+        g.classList.toggle("res", res); g.classList.toggle("paga", ESTADO[id]==="paga"); g.classList.toggle("pagando", ESTADO[id]==="pagando"); g.classList.toggle("sel", on);
         g.setAttribute("aria-pressed", on ? "true" : "false");
         if(res) g.setAttribute("aria-disabled", "true"); else g.removeAttribute("aria-disabled");
-        g.setAttribute("aria-label", "Mesa " + rotulo(id) + ", 4 lugares, " + (res ? (ESTADO[id]==="paga" ? "paga" : "reservada") : on ? "escolhida" : "livre"));
+        g.setAttribute("aria-label", "Mesa " + rotulo(id) + ", 4 lugares, " + (res ? (ESTADO[id]==="paga" ? "paga" : ESTADO[id]==="pagando" ? "em pagamento" : "reservada") : on ? "escolhida" : "livre"));
       });
       var n = mesasSel.length;
       mmSel.innerHTML = n ? "<b>" + (n===1 ? "1 mesa" : n + " mesas") + "</b>" + (n*4) + " lugares" : "Nenhuma mesa escolhida";
@@ -758,12 +765,19 @@ body.trava{overflow:hidden}
         ESTADO = {}; RESERVADAS.length = 0;
         rows.forEach(function(r){ ESTADO[r.id] = r.status; RESERVADAS.push(r.id); });
         mesasSel = mesasSel.filter(function(id){ return !ESTADO[id]; });
-        refresh();
-      }).catch(function(){});
+        refresh(); erroMesas(false);
+      }).catch(function(){ erroMesas(true); });
     }
-    var avisoEl = document.getElementById("mesa-aviso"), reservando = false;
+    var erroEl = document.getElementById("mesas-erro"), falhas = 0;
+    function erroMesas(on){
+      falhas = on ? falhas + 1 : 0;
+      if(erroEl) erroEl.hidden = !(on && falhas >= 1);
+      if(on && falhas <= 3) setTimeout(carrega, 6000);
+    }
+    if(document.getElementById("mesas-retry")) document.getElementById("mesas-retry").addEventListener("click", function(){ carrega(); });
+    var avisoEl = document.getElementById("mesa-aviso"), reservando = false, minutosHold = 20;
     function urlWa(ids, nomeRes){
-      var t = "Olá! Aqui é " + nomeRes + ". Reservei " + (ids.length===1 ? "a mesa " : "as mesas ") + ids.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (ids.length*4) + " lugares). Vou fazer o Pix do sinal.";
+      var t = "Olá! Aqui é " + nomeRes + ". Reservei " + (ids.length===1 ? "a mesa " : "as mesas ") + ids.map(rotulo).join(", ") + " do Réveillon do Rancho Fortaleza (" + (ids.length*4) + " lugares). Vou fazer o Pix do sinal agora (a mesa fica segurada por 20 minutos).";
       return "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(t);
     }
     resBtn.addEventListener("click", function(){
@@ -772,16 +786,16 @@ body.trava{overflow:hidden}
       if(nomeRes.length < 2){ avisoEl.textContent = "Escreva seu nome acima para reservar a mesa."; nm.focus(); return; }
       var escolhidas = mesasSel.slice();
       reservando = true; avisoEl.textContent = "Reservando sua mesa…";
-      rpc("reservar_mesas", {p_mesas: escolhidas, p_nome: nomeRes}).then(function(r){
-        reservando = false;
-        r.ok.forEach(function(id){ ESTADO[id] = "reservada"; if(RESERVADAS.indexOf(id)<0) RESERVADAS.push(id); if(minhas.indexOf(id)<0) minhas.push(id); });
+      rpc("reservar_pagamento", {p_mesas: escolhidas, p_nome: nomeRes}).then(function(r){
+        reservando = false; minutosHold = r.minutos || 20;
+        r.ok.forEach(function(id){ ESTADO[id] = "pagando"; if(RESERVADAS.indexOf(id)<0) RESERVADAS.push(id); if(minhas.indexOf(id)<0) minhas.push(id); });
         mesasSel = mesasSel.filter(function(id){ return r.ocupadas.indexOf(id) < 0 && r.ok.indexOf(id) < 0; });
         refresh();
         if(r.ocupadas.length){
-          avisoEl.textContent = "Ops: " + r.ocupadas.map(rotulo).join(", ") + (r.ocupadas.length>1 ? " já foram reservadas" : " já foi reservada") + " por outra pessoa. " + (r.ok.length ? "As outras ficaram reservadas para você. Escolha mais uma no mapa e toque em Reservar de novo." : "Escolha outra mesa no mapa.");
+          avisoEl.textContent = "Ops: " + r.ocupadas.map(rotulo).join(", ") + (r.ocupadas.length>1 ? " já foram reservadas" : " já foi reservada") + " por outra pessoa. " + (r.ok.length ? "As outras ficaram seguradas para você. Escolha mais uma no mapa e toque em Reservar de novo." : "Escolha outra mesa no mapa.");
           return;
         }
-        avisoEl.textContent = "Mesa reservada! Abrindo o WhatsApp…";
+        avisoEl.textContent = "Mesa segurada por " + minutosHold + " minutos! Abrindo o WhatsApp…";
         window.location.href = urlWa(minhas, nomeRes);
       }).catch(function(e){
         reservando = false; avisoEl.textContent = /limite/.test(String(e && e.message)) ? "Este aparelho já reservou o máximo de mesas por enquanto. Tente de novo mais tarde ou fale com a gente pelo WhatsApp." : "Não consegui reservar agora. Verifique a internet e tente de novo.";
