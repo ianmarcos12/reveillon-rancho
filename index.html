@@ -32,8 +32,8 @@
 <style>
 /* Layout: coluna única de convite, hero com contagem, cartões de informação, fogos em canvas ao fundo. */
 :root{
-  --bg:#faf6ec; --ink:#3a3226; --muted:#7b6d52; --gold:#a07a2c; --gold-2:#cfa94f;
-  --card:rgba(255,254,250,.9); --line:#e2d3a8; --on-gold:#2f2616;
+  --bg:#faf6ec; --ink:#3a3226; --muted:#5f5238; --gold:#7a5a14; --gold-btn:#b88f35; --gold-2:#cfa94f;
+  --card:rgba(255,254,250,.9); --line:#e2d3a8; --on-gold:#1a1208;
   --display:'Cormorant Garamond',Georgia,serif; --body:'Josefin Sans',system-ui,sans-serif;
   --script:'Great Vibes','Brush Script MT',cursive; --glow:rgba(207,169,79,.24);
   color-scheme:light;
@@ -81,8 +81,8 @@ h2::after{content:"";display:block;width:44px;height:2px;background:var(--gold);
 p{margin:12px 0 0}
 .muted{color:var(--muted);font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 22px;border-radius:999px;
-  font:600 14px var(--body);letter-spacing:.04em;text-decoration:none;cursor:pointer;border:1px solid var(--gold);
-  background:var(--gold);color:var(--on-gold)}
+  font:600 14px var(--body);letter-spacing:.04em;text-decoration:none;cursor:pointer;border:1px solid var(--gold-btn);
+  background:var(--gold-btn);color:var(--on-gold)}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -122,7 +122,7 @@ input[type=text]{width:100%;margin-top:6px;font:500 16px var(--body);color:var(-
 .pin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--gold);animation:pulso 2.2s ease-out infinite}
 .pin span{position:absolute;left:22px;top:-40px;white-space:nowrap;background:var(--card);border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font:600 13px var(--body);color:var(--ink)}
 .osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:#555;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:4px}
-.mapa .tocar{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;background:var(--gold);color:var(--on-gold);padding:4px 10px;border-radius:999px}
+.mapa .tocar{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;background:var(--gold-btn);color:var(--on-gold);padding:4px 10px;border-radius:999px}
 @keyframes pulso{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 65%,#8a6a22 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:brilho 6s ease-in-out infinite}
 @keyframes brilho{0%,100%{background-position:100% 0}50%{background-position:0 0}}
@@ -155,7 +155,7 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .prog ol li.virada span{font-weight:600}
 .tabs{display:flex;gap:6px;margin-top:16px;padding:4px;background:rgba(207,169,79,.16);border-radius:999px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;font:600 14px var(--body);letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
-.tabs button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--gold);color:var(--on-gold);box-shadow:0 2px 8px rgba(160,122,44,.3)}
+.tabs button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--gold-btn);color:var(--on-gold);box-shadow:0 2px 8px rgba(160,122,44,.3)}
 .menu{display:grid;gap:18px;margin-top:20px}
 .menu h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:600 23px var(--display);color:var(--gold)}
 .menu h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-2),transparent)}
@@ -167,7 +167,7 @@ h1{background:linear-gradient(100deg,#8a6a22 0%,#d9b45a 35%,#f3dc92 50%,#d9b45a 
 .prog summary::-webkit-details-marker{display:none}
 .prog summary:focus-visible{outline:3px solid var(--gold-2);outline-offset:6px}
 .prog summary h2{margin-bottom:0}
-.sum-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:13px 24px;border-radius:999px;background:var(--gold);color:#fffdf6;font:600 15px var(--body);letter-spacing:.02em;box-shadow:0 6px 18px rgba(160,122,44,.32);animation:sumpulse 2.6s ease-out infinite}
+.sum-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:13px 24px;border-radius:999px;background:var(--gold-btn);color:var(--on-gold);font:600 15px var(--body);letter-spacing:.02em;box-shadow:0 6px 18px rgba(160,122,44,.32);animation:sumpulse 2.6s ease-out infinite}
 .sum-btn svg{width:18px;height:18px;transition:transform .3s}
 .prog summary:hover .sum-btn{filter:brightness(1.06)}
 .prog details[open] .sum-btn{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none;animation:none;padding:10px 22px}
@@ -295,7 +295,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .plan .som rect{fill:#3a3226}
 .plan .som circle{fill:none;stroke:#cfa94f;stroke-width:1.6}
 .plan .rot{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
-.plan .rot.g{fill:var(--gold)}
+.plan .rot.g{fill:#a07a2c}
 .plan .pista{fill:none;stroke:var(--gold-2);stroke-width:1.2;stroke-dasharray:3 4}
 .mesa{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .mesa rect{fill:#fffefa;stroke:var(--gold);stroke-width:1.4;transition:fill .15s}
@@ -304,7 +304,7 @@ section.local>p,section.rsvp>p.muted{text-align:center}
 .mesa:hover rect{fill:#f6ead0}
 .mesa:focus-visible rect{stroke-width:3.4;stroke:#6e521b}
 .mesa.sel rect{fill:var(--gold-2);stroke:#6e521b;stroke-width:2.6}
-.mesa.sel circle{fill:var(--gold)}
+.mesa.sel circle{fill:#a07a2c}
 .mesa.sel text{fill:#2f2616}
 .mesa.res{cursor:not-allowed}
 .mesa.res rect{fill:#e9e4d6;stroke:#b0a68b;stroke-dasharray:3 2}
@@ -383,6 +383,28 @@ body.trava{overflow:hidden}
 #plan-pav svg{min-width:600px}
 .dica-plano{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 @media (min-width:700px){#plan-pav svg{min-width:0}.dica-plano{display:none}}
+
+/* ===== Cantores: foto + ingresso ===== */
+section.cantores{padding:22px 16px;margin-top:22px}
+.tkt{display:grid;grid-template-columns:1fr;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#fffdf6,#fbf5e3);border:1px solid var(--line);box-shadow:0 10px 30px rgba(160,122,44,.15);margin-top:14px}
+.tkt .ft{position:relative;aspect-ratio:980/775}
+.tkt .ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 20%}
+.tkt .tk{padding:26px 22px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;border-top:2px dashed var(--gold-2);text-align:center}
+.tkt .tk::before,.tkt .tk::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:#fffefa;border:1px solid var(--line)}
+.tkt .tk::before{left:-13px}.tkt .tk::after{right:-13px}
+.tkt .kk{letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#7a5a14;font-weight:600}
+.tkt .tk img{height:56px;max-width:80%;object-fit:contain}
+.tkt .lh{font-family:var(--display);font-size:54px;color:var(--gold);font-weight:700;line-height:1;margin-top:4px}
+.tkt h3{font-family:var(--display);font-size:28px;margin:0;line-height:1.15;font-weight:600;color:var(--ink)}
+.tkt .tk p{margin:0;color:#5f5238;font-size:14px}
+.tkt .tk .btn{margin-top:8px;width:100%;max-width:300px}
+@media (min-width:700px){
+  .tkt{grid-template-columns:1.15fr 1fr}
+  .tkt .ft{aspect-ratio:auto;min-height:440px}
+  .tkt .tk{border-top:0;border-left:2px dashed var(--gold-2)}
+  .tkt .tk::before{left:-14px;top:-13px}.tkt .tk::after{left:-14px;right:auto;top:auto;bottom:-13px}
+}
+@media (min-width:1000px){ .page{grid-template-areas:"hero hero" "cant cant" "gal gal" "local det" "local val" "prog prog" "mesas mesas" "foot foot"!important} section.cantores{grid-area:cant;padding:30px 30px 34px} }
 </style>
 </head>
 <body>
@@ -406,6 +428,23 @@ body.trava{overflow:hidden}
     <p class="dica" id="dica" aria-hidden="true">Toque na tela ✦</p>
     <span class="cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </header>
+
+  <section class="cantores" id="cantores">
+    <h2>Quem canta na virada</h2>
+    <p class="muted" style="text-align:center">Atração da noite no Rancho Fortaleza</p>
+    <div class="tkt">
+      <div class="ft"><img src="cantores-dupla.jpg" alt="Gabrielly Jorge e Renan Sinthonya" width="980" height="775"></div>
+      <div class="tk">
+        <span class="kk">Atração da noite</span>
+        <img src="logo_gabrielly.png" alt="Gabrielly Jorge">
+        <img src="logo_renan_dourado.png" alt="Renan Sinthonya">
+        <div class="lh">22h30</div>
+        <h3>Show ao vivo na virada</h3>
+        <p>Quinta-feira, 31 de dezembro · Rancho Fortaleza</p>
+        <a class="btn" href="#mesas" id="cant-reservar" role="button">Reservar mesa</a>
+      </div>
+    </div>
+  </section>
 
   <section id="galeria" hidden>
     <h2>O lugar</h2>
@@ -472,7 +511,7 @@ body.trava{overflow:hidden}
       <p class="muted nota">Início às 22h; ceia e fogos à meia-noite. Demais horários a confirmar.</p>
       <ol>
         <li><time>22h</time><span>Recepção dos convidados</span><small>Boas-vindas e drinks</small></li>
-        <li><time>22h30</time><span>Música ao vivo</span><small>Show ao vivo</small></li>
+        <li><time>22h30</time><span>Música ao vivo</span><small>Gabrielly Jorge e Renan Sinthonya</small></li>
         <li><time>23h50</time><span>Contagem regressiva</span><small>Todos juntos</small></li>
         <li class="virada"><time>00h</time><span>Ceia, fogos e brinde</span><small>Feliz 2027!</small></li>
         <li><time>00h30</time><span>Festa até amanhecer</span><small>Música e animação</small></li>
@@ -1136,6 +1175,12 @@ body.trava{overflow:hidden}
     if(!still) setInterval(check, 200);
   })();
 })();
+</script>
+<script>
+document.getElementById("cant-reservar").addEventListener("click",function(e){
+  e.preventDefault();
+  var b=document.getElementById("abrir-mapa"); if(b) b.click(); else location.hash="mesas";
+});
 </script>
 </body>
 </html>
